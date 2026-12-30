@@ -594,6 +594,21 @@
       margin: 0;
       color: var(--on-surface);
     }
+    .section-head-with-reader {
+      flex-wrap: nowrap;
+      align-items: flex-start;
+    }
+    .section-head-with-reader > h2,
+    .section-head-with-reader > div:first-child {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .section-head-with-reader > .section-read-aloud-btn {
+      margin-left: auto;
+    }
+    .section-head-with-reader #note-save-indicator {
+      flex: 0 0 auto;
+    }
     .curriculum-heading {
       white-space: nowrap;
     }
@@ -1535,7 +1550,7 @@
 
               <section class="topic-reader-panel" id="topic-blueprint-panel" data-topic-panel="blueprints" aria-hidden="true">
                 <div class="figure-card">
-                  <div class="section-head" style="margin-bottom: var(--space-sm);">
+                  <div class="section-head section-head-with-reader" style="margin-bottom: var(--space-sm);">
                     <div>
                       <span class="section-kicker">CCSU Exam Strategy</span>
                       <h2>Structured Answer Frameworks for This Topic</h2>
@@ -1556,7 +1571,7 @@
 
               <section class="topic-reader-panel" id="topic-notes-panel" data-topic-panel="notes" aria-hidden="true">
                 <div class="figure-card">
-                  <div class="section-head" style="margin-bottom: var(--space-sm);">
+                  <div class="section-head section-head-with-reader" style="margin-bottom: var(--space-sm);">
                     <div>
                       <span class="section-kicker">Personal Revision Sheet</span>
                       <h2>My Mnemonics &amp; Key Points</h2>
@@ -1576,7 +1591,7 @@
 
               <section class="topic-reader-panel" id="topic-exam-panel" data-topic-panel="exam" aria-hidden="true">
                 <div class="figure-card">
-                  <div class="section-head" style="margin-bottom: var(--space-sm);">
+                  <div class="section-head section-head-with-reader" style="margin-bottom: var(--space-sm);">
                     <h2>Question format</h2>
                     <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('exam', this)">
                       <i data-lucide="volume-2" aria-hidden="true"></i>
@@ -3308,7 +3323,7 @@
           return `
             <section class="topic-reader-panel ${active ? `active` : ``}" data-topic-panel="${panelId}" aria-hidden="${!active}">
               <div class="${boxClass}">
-                <div class="section-head" style="margin-bottom: var(--space-sm);">
+                <div class="section-head section-head-with-reader" style="margin-bottom: var(--space-sm);">
                   <h2 style="font-size: var(--headline-size);">${sec.heading}</h2>
                   <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('${panelId}', this)">
                     <i data-lucide="volume-2" aria-hidden="true"></i>
@@ -3325,7 +3340,7 @@
           html += `
             <section class="topic-reader-panel" data-topic-panel="cases" aria-hidden="true">
               <div class="figure-card">
-                <div class="section-head" style="margin-bottom: var(--space-sm);">
+                <div class="section-head section-head-with-reader" style="margin-bottom: var(--space-sm);">
                   <div>
                     <span class="section-kicker">Precedents for This Topic</span>
                     <h2>Key Case Laws (${linkedCases.length})</h2>
