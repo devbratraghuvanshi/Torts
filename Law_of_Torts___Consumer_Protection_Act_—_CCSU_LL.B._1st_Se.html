@@ -1015,7 +1015,7 @@
       :root { --app-header-height: 50px; }
       .page-grid {
         grid-template-columns: 1fr;
-        padding: 0.5rem;
+        padding: 0.25rem 0.5rem 0.5rem;
       }
       .sidebar {
         display: none;
@@ -1035,22 +1035,27 @@
         grid-template-columns: 1fr;
       }
       .title-band-inner {
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        display: flex;
         gap: var(--space-sm);
       }
       .header-menu-btn {
         display: inline-flex;
-        grid-column: 1;
-        grid-row: 1;
+        flex: 0 0 auto;
       }
-      .title-band h1 { grid-column: 2; }
-      .header-actions { grid-column: 3; }
+      .title-band h1 {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .header-actions {
+        flex: 0 0 auto;
+        margin-left: auto;
+      }
     }
 
     @media (max-width: 640px) {
       :root { --app-header-height: 44px; }
       .title-band {
-        padding: 0.2rem 0.55rem;
+        padding: 0.15rem 0.55rem;
       }
       .title-band-inner {
         gap: 0.25rem;
