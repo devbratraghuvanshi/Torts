@@ -1767,7 +1767,6 @@
         sections: [
           {
             heading: `1. Meaning, Nature & Dual Forms (Libel and Slander)`,
-            sourceTag: `Source Unit 4, pp. 90–91`,
             html: `
               <p><strong>Meaning:</strong> A person&rsquo;s reputation is treated as property, more precious than any other property. <strong>Defamation</strong> is an injury to the reputation of a person—any imputation that lowers a person in the estimation of right-thinking members of society generally, or causes others to shun or avoid their company, exposing them to disgrace, humiliation, ridicule, or contempt.</p>
               <div class="table-wrap" style="margin-top: var(--space-sm);">
@@ -2635,7 +2634,6 @@
       libel_slander: {
         left: `Libel`,
         right: `Slander`,
-        source: `Source Unit 4, pp. 90–91`,
         rows: [
           [`Medium & Form`, `Permanent form (writing, print, picture, effigy, cinema film).`, `Transient form (spoken words, gestures).`],
           [`Sense Addressed`, `Addressed to the eye.`, `Addressed to the ear.`],
@@ -3578,9 +3576,12 @@
       const container = document.getElementById(`distinction-table-container`);
       const data = DISTINCTIONS_DATA[key];
       if (!container || !data) return;
+      const sourceReference = data.source
+        ? `<p class="muted" style="font-size: 0.85rem; margin-bottom: var(--space-sm);">Source Reference: <strong>${data.source}</strong></p>`
+        : ``;
 
       container.innerHTML = `
-        <p class="muted" style="font-size: 0.85rem; margin-bottom: var(--space-sm);">Source Reference: <strong>${data.source}</strong></p>
+        ${sourceReference}
         <div class="table-wrap">
           <table>
             <thead>
