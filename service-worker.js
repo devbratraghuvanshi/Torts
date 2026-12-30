@@ -1,4 +1,4 @@
-const CACHE_NAME = `ccsu-torts-app-v2`;
+const CACHE_NAME = `ccsu-torts-app-v3`;
 const APP_SHELL = [
   `./index.html`,
   `./manifest.webmanifest`,
