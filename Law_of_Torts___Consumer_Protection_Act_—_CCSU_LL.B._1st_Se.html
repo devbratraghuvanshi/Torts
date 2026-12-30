@@ -279,37 +279,23 @@
       align-items: center;
       gap: var(--space-sm);
     }
-    .sidebar-topic-heading {
-      display: flex;
-      align-items: stretch;
-      gap: 0.2rem;
-    }
-    .sidebar-topic-heading > .nav-btn {
-      flex: 1 1 auto;
-      width: auto;
-    }
-    .sidebar-topic-toggle {
-      flex: 0 0 40px;
-      min-height: 44px;
-      display: grid;
-      place-items: center;
-      padding: 0.35rem;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--on-surface);
-      cursor: pointer;
-    }
-    .sidebar-topic-toggle:hover {
-      background: var(--surface-container);
+    .nav-btn-left [data-lucide] {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
     }
     .sidebar-topic-list {
       list-style: none;
-      margin: var(--space-xs) 0 0 1.15rem;
-      padding: 0 0 0 var(--space-sm);
-      border-left: var(--hairline);
+      margin: var(--space-xs) 0 0;
+      padding: 0;
       display: flex;
       flex-direction: column;
       gap: 0.125rem;
+      height: 38vh;
+      min-height: 170px;
+      max-height: 360px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     .sidebar-topic-btn {
       width: 100%;
@@ -1232,23 +1218,12 @@
     <!-- SIDEBAR NAVIGATION -->
     <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
       <div>
-        <p class="sidebar-section-label">Study Workspace</p>
         <ul class="nav-list">
           <li>
-            <button type="button" class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard')">
-              <span class="nav-btn-left"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard &amp; Plan</span></span>
+            <button type="button" class="nav-btn" id="nav-topics" onclick="switchView('topics')">
+              <span class="nav-btn-left"><i data-lucide="book-open" aria-hidden="true"></i><span>Priority Study Topics</span></span>
+              <span class="stamp">14</span>
             </button>
-          </li>
-          <li>
-            <div class="sidebar-topic-heading">
-              <button type="button" class="nav-btn" id="nav-topics" onclick="switchView('topics')">
-                <span class="nav-btn-left"><i data-lucide="book-open" aria-hidden="true"></i><span>Priority Study Topics</span></span>
-                <span class="stamp">14</span>
-              </button>
-              <button type="button" class="sidebar-topic-toggle" id="sidebar-topic-toggle" aria-label="Collapse study topics" aria-controls="sidebar-topic-list" aria-expanded="true" title="Collapse study topics" onclick="toggleSidebarTopics()">
-                <i data-lucide="chevron-up" aria-hidden="true"></i>
-              </button>
-            </div>
             <ul class="sidebar-topic-list" id="sidebar-topic-list" aria-label="Study topics"></ul>
           </li>
           <li>
@@ -1265,6 +1240,11 @@
           <li>
             <button type="button" class="nav-btn" id="nav-revision" onclick="switchView('revision')">
               <span class="nav-btn-left"><i data-lucide="zap" aria-hidden="true"></i><span>Quick Revision &amp; Maxims</span></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard')">
+              <span class="nav-btn-left"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard &amp; Plan</span></span>
             </button>
           </li>
         </ul>
@@ -2870,32 +2850,13 @@
       if (sb) sb.classList.toggle(`mobile-open`);
     }
 
-    function toggleSidebarTopics() {
-      const topicList = document.getElementById(`sidebar-topic-list`);
-      const toggle = document.getElementById(`sidebar-topic-toggle`);
-      if (!topicList || !toggle) return;
-
-      const expanded = toggle.getAttribute(`aria-expanded`) === `true`;
-      topicList.classList.toggle(`hidden`, expanded);
-      toggle.setAttribute(`aria-expanded`, String(!expanded));
-      const label = expanded ? `Expand study topics` : `Collapse study topics`;
-      toggle.setAttribute(`aria-label`, label);
-      toggle.title = label;
-
-      const icon = toggle.querySelector(`[data-lucide]`);
-      if (icon) icon.setAttribute(`data-lucide`, expanded ? `chevron-down` : `chevron-up`);
-      if (window.lucide && typeof window.lucide.createIcons === `function`) {
-        window.lucide.createIcons();
-      }
-    }
-
     function updateTopicStatusVisibility() {
       const statusControl = document.getElementById(`header-topic-status`);
-      const detailPanel = document.getElementById(`topic-detail-panel`);
       if (!statusControl) return;
 
-      const visible = appState.activeView === `topics` &&
-        detailPanel && !detailPanel.classList.contains(`hidden`);
+      const visible = TOPICS_DATA.some(function (topic) {
+        return topic.id === appState.activeTopicId;
+      });
       statusControl.classList.toggle(`hidden`, !visible);
     }
 
