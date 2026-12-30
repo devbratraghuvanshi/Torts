@@ -283,6 +283,29 @@
       align-items: center;
       gap: var(--space-sm);
     }
+    .sidebar-topic-heading {
+      display: flex;
+      align-items: stretch;
+      gap: 0.2rem;
+    }
+    .sidebar-topic-heading > .nav-btn {
+      flex: 1 1 auto;
+      width: auto;
+    }
+    .sidebar-topic-toggle {
+      flex: 0 0 40px;
+      min-height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0.35rem;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .sidebar-topic-toggle:hover {
+      background: var(--surface-container);
+    }
     .sidebar-topic-list {
       list-style: none;
       margin: var(--space-xs) 0 0 1.15rem;
@@ -1221,10 +1244,15 @@
             </button>
           </li>
           <li>
-            <button type="button" class="nav-btn" id="nav-topics" onclick="switchView('topics')">
-              <span class="nav-btn-left"><i data-lucide="book-open" aria-hidden="true"></i><span>Priority Study Topics</span></span>
-              <span class="stamp">14</span>
-            </button>
+            <div class="sidebar-topic-heading">
+              <button type="button" class="nav-btn" id="nav-topics" onclick="switchView('topics')">
+                <span class="nav-btn-left"><i data-lucide="book-open" aria-hidden="true"></i><span>Priority Study Topics</span></span>
+                <span class="stamp">14</span>
+              </button>
+              <button type="button" class="sidebar-topic-toggle" id="sidebar-topic-toggle" aria-label="Collapse study topics" aria-controls="sidebar-topic-list" aria-expanded="true" title="Collapse study topics" onclick="toggleSidebarTopics()">
+                <i data-lucide="chevron-up" aria-hidden="true"></i>
+              </button>
+            </div>
             <ul class="sidebar-topic-list" id="sidebar-topic-list" aria-label="Study topics"></ul>
           </li>
           <li>
@@ -2851,6 +2879,25 @@
     function toggleMobileSidebar() {
       const sb = document.getElementById(`app-sidebar`);
       if (sb) sb.classList.toggle(`mobile-open`);
+    }
+
+    function toggleSidebarTopics() {
+      const topicList = document.getElementById(`sidebar-topic-list`);
+      const toggle = document.getElementById(`sidebar-topic-toggle`);
+      if (!topicList || !toggle) return;
+
+      const expanded = toggle.getAttribute(`aria-expanded`) === `true`;
+      topicList.classList.toggle(`hidden`, expanded);
+      toggle.setAttribute(`aria-expanded`, String(!expanded));
+      const label = expanded ? `Expand study topics` : `Collapse study topics`;
+      toggle.setAttribute(`aria-label`, label);
+      toggle.title = label;
+
+      const icon = toggle.querySelector(`[data-lucide]`);
+      if (icon) icon.setAttribute(`data-lucide`, expanded ? `chevron-down` : `chevron-up`);
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
     }
 
     function switchView(viewName, saveFlag = true) {
