@@ -387,6 +387,28 @@
       border-left-color: var(--secondary);
       background: var(--secondary-wash);
     }
+    .topic-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-width: 0;
+      margin-bottom: var(--space-xs);
+    }
+    .topic-title-row #detail-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+    }
+    .topic-title-row #topic-read-aloud-btn {
+      flex: 0 0 36px;
+      width: 36px;
+      min-height: 36px;
+      padding: 0.25rem;
+      margin-top: 0.05rem;
+    }
+    #topic-read-aloud-btn span {
+      display: none;
+    }
     .topic-summary-toolbar,
     .topic-summary-tools {
       display: flex;
@@ -1135,9 +1157,13 @@
       }
       .topic-summary-toolbar > button,
       #topic-read-aloud-btn {
-        min-width: 32px;
-        min-height: 30px;
+        min-width: 36px;
+        min-height: 36px;
         padding: 0.2rem;
+      }
+      .topic-title-row #topic-read-aloud-btn {
+        flex-basis: 36px;
+        width: 36px;
       }
       .select-control.topic-status-select {
         min-width: 6.5rem;
@@ -1149,6 +1175,13 @@
       }
       .case-directory-card {
         padding: 0.65rem;
+      }
+      #view-cases {
+        gap: 0.35rem;
+      }
+      #view-cases > .section-head {
+        margin-bottom: 0;
+        padding-bottom: 0.25rem;
       }
       .case-directory-filters {
         display: grid;
@@ -1179,38 +1212,6 @@
       }
     }
 
-    @media (min-width: 480px) and (max-width: 640px) {
-      .topic-summary-card {
-        display: grid;
-        grid-template-columns: 32px minmax(0, 1fr) auto;
-        align-items: center;
-        column-gap: 0.25rem;
-        row-gap: 0.2rem;
-      }
-      .topic-summary-toolbar {
-        display: contents;
-        margin-bottom: 0;
-      }
-      .topic-summary-toolbar > button:first-child {
-        grid-column: 1;
-        grid-row: 1;
-        width: 32px;
-      }
-      .topic-summary-tools {
-        grid-column: 3;
-        grid-row: 1;
-        flex-wrap: nowrap;
-      }
-      .topic-summary-card #detail-title {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: center;
-      }
-      .topic-summary-card #detail-subtitle {
-        grid-column: 1 / -1;
-        grid-row: 2;
-      }
-    }
   </style>
 </head>
 <body>
@@ -1459,13 +1460,15 @@
                   <option value="revising">Revising</option>
                   <option value="mastered">Exam Ready</option>
                 </select>
-                <button type="button" class="btn btn-secondary btn-sm" id="topic-read-aloud-btn" aria-label="Read the current topic aloud" title="Read the current topic using your browser's speech voice." onclick="toggleTopicSpeech()">
-                  <i data-lucide="volume-2" aria-hidden="true"></i>
-                  <span>Read aloud</span>
-                </button>
               </div>
             </div>
-            <h2 class="topic-priority-heading" id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem); line-height: 1.12; margin: 0 0 var(--space-xs);"></h2>
+            <div class="topic-title-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="topic-read-aloud-btn" aria-label="Read the current topic aloud" title="Read the current topic using your browser's speech voice." onclick="toggleTopicSpeech()">
+                <i data-lucide="volume-2" aria-hidden="true"></i>
+                <span>Read aloud</span>
+              </button>
+              <h2 class="topic-priority-heading" id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem); line-height: 1.12; margin: 0;"></h2>
+            </div>
             <p id="detail-subtitle" class="muted" style="margin: 0;"></p>
             <span class="visually-hidden" id="topic-speech-status" aria-live="polite">Uses your browser's speech voice to read the topic; it does not generate an AI explanation.</span>
           </div>
