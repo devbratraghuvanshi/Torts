@@ -301,28 +301,38 @@
       flex: 0 0 18px;
     }
     .sidebar-topic-heading {
+      position: relative;
       display: flex;
       align-items: stretch;
-      gap: 0.2rem;
     }
     .sidebar-topic-heading > .nav-btn {
       flex: 1 1 auto;
-      width: auto;
+      width: 100%;
+      padding-right: 2.75rem;
     }
     .sidebar-topic-toggle {
-      flex: 0 0 36px;
-      min-height: 44px;
+      position: absolute;
+      top: 50%;
+      right: 0.35rem;
+      z-index: 1;
+      width: 28px;
+      min-height: 28px;
       display: grid;
       place-items: center;
       padding: 0.25rem;
-      border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded);
-      background: var(--surface-container);
-      color: var(--on-surface);
+      border: 0;
+      border-left: 1px solid currentColor;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
       cursor: pointer;
+      transform: translateY(-50%);
     }
     .sidebar-topic-toggle:hover {
-      background: var(--surface-container-high);
+      opacity: 0.75;
+    }
+    .sidebar-topic-heading > .nav-btn.active + .sidebar-topic-toggle {
+      color: var(--on-primary);
     }
     .sidebar-topic-toggle [data-lucide] {
       width: 16px;
@@ -714,12 +724,6 @@
       color: var(--secondary);
       background: var(--secondary-wash);
     }
-    .stamp-source {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--primary-container);
-    }
-
     /* Buttons (Charter) */
     .btn {
       display: inline-flex;
@@ -1169,9 +1173,6 @@
       .topic-panel-nav-list {
         display: none;
       }
-      .topic-reader-sources .topic-reader-panel .section-head > .stamp-source {
-        display: none;
-      }
       .table-wrap table {
         table-layout: fixed;
       }
@@ -1290,7 +1291,7 @@
           <li>
             <div class="sidebar-topic-heading">
               <button type="button" class="nav-btn" id="nav-topics" onclick="switchView('topics')">
-                <span class="nav-btn-left"><i data-lucide="book-open" aria-hidden="true"></i><span>Priority Study Topics</span></span>
+                <span class="nav-btn-left"><i data-lucide="book-open" aria-hidden="true"></i><span>Priority List</span></span>
                 <span class="stamp">14</span>
               </button>
               <button type="button" class="sidebar-topic-toggle" id="sidebar-topic-toggle" aria-label="Collapse priority topics" aria-controls="sidebar-topic-list" aria-expanded="true" title="Collapse priority topics" onclick="toggleSidebarTopics()">
@@ -1326,16 +1327,16 @@
       <div>
         <p class="sidebar-section-label">Workspace Controls</p>
         <div class="stack-sm">
-          <button type="button" class="btn btn-secondary btn-sm install-app-btn" id="install-app-btn" onclick="installStudyApp()">
-            <i data-lucide="download" aria-hidden="true"></i>
-            <span>Install for offline use</span>
-          </button>
-          <p class="install-app-help" id="install-app-help" aria-live="polite"></p>
           <button type="button" class="btn btn-danger-outline btn-sm" id="reset-progress-btn" onclick="handleResetProgress(this)">
             <i data-lucide="rotate-ccw" aria-hidden="true"></i>
             <span>Reset Progress</span>
           </button>
           <div id="reset-feedback" class="muted" style="font-size: 0.78rem;"></div>
+          <button type="button" class="btn btn-secondary btn-sm install-app-btn" id="install-app-btn" onclick="installStudyApp()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Install for offline use</span>
+          </button>
+          <p class="install-app-help" id="install-app-help" aria-live="polite"></p>
         </div>
       </div>
     </aside>
@@ -3304,13 +3305,13 @@
           const panelId = `section-${index}`;
           const active = panelId === activeTopicPanel;
           const boxClass = sec.supplementary ? `callout-supplementary` : `figure-card`;
-          const badgeClass = sec.supplementary ? `stamp stamp-p2` : `stamp stamp-source`;
+          const supplementaryBadge = sec.supplementary ? `<span class="stamp stamp-p2">${sec.sourceTag}</span>` : ``;
           return `
             <section class="topic-reader-panel ${active ? `active` : ``}" data-topic-panel="${panelId}" aria-hidden="${!active}">
               <div class="${boxClass}">
                 <div class="section-head" style="margin-bottom: var(--space-sm);">
                   <h2 style="font-size: var(--headline-size);">${sec.heading}</h2>
-                  <span class="${badgeClass}">${sec.sourceTag}</span>
+                  ${supplementaryBadge}
                   <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('${panelId}', this)">
                     <i data-lucide="volume-2" aria-hidden="true"></i>
                     <span class="visually-hidden">Read this section aloud</span>
