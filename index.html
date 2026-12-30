@@ -174,11 +174,7 @@
       display: none;
     }
     .install-app-help {
-      position: absolute;
-      top: calc(100% + var(--space-xs));
-      right: 0;
-      z-index: 110;
-      width: min(22rem, calc(100vw - 1rem));
+      width: 100%;
       margin: 0;
       padding: var(--space-sm);
       background: var(--surface-container-low);
@@ -1049,9 +1045,17 @@
       .two-col-asymmetric {
         grid-template-columns: 1fr;
       }
+      .title-band-inner {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: var(--space-sm);
+      }
       .header-menu-btn {
         display: inline-flex;
+        grid-column: 1;
+        grid-row: 1;
       }
+      .title-band h1 { grid-column: 2; }
+      .header-actions { grid-column: 3; }
     }
 
     @media (max-width: 640px) {
@@ -1075,15 +1079,9 @@
       .header-actions .btn {
         min-height: 32px;
       }
-      .install-app-btn span {
-        display: none;
-      }
-      .install-app-btn {
-        min-width: 32px;
-        padding: 0.25rem;
-      }
       .header-menu-btn {
         min-width: 32px;
+        min-height: 32px;
         padding: 0.25rem;
       }
       .figure-card.topic-summary-card {
@@ -1190,7 +1188,7 @@
       .header-actions {
         gap: 0.15rem;
       }
-      .header-actions .btn {
+      .header-menu-btn {
         min-width: 28px;
         min-height: 30px;
         padding: 0.15rem;
@@ -1213,6 +1211,9 @@
   <!-- NAVY TITLE BAND -->
   <header class="title-band">
     <div class="title-band-inner">
+      <button type="button" class="btn btn-sm header-menu-btn" aria-label="Toggle navigation" title="Toggle navigation" onclick="toggleMobileSidebar()">
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
       <h1>Torts &amp; Consumer Law</h1>
       <div class="header-actions">
         <div class="header-topic-status hidden" id="header-topic-status">
@@ -1223,14 +1224,6 @@
             <option value="mastered">Exam Ready</option>
           </select>
         </div>
-        <button type="button" class="btn btn-sm header-menu-btn" aria-label="Toggle navigation" title="Toggle navigation" onclick="toggleMobileSidebar()">
-          <i data-lucide="menu" aria-hidden="true"></i>
-        </button>
-        <button type="button" class="btn btn-sm install-app-btn" id="install-app-btn" onclick="installStudyApp()">
-          <i data-lucide="download" aria-hidden="true"></i>
-          <span>Install App</span>
-        </button>
-        <p class="install-app-help" id="install-app-help" aria-live="polite"></p>
       </div>
     </div>
   </header>
@@ -1280,10 +1273,11 @@
       <div>
         <p class="sidebar-section-label">Workspace Controls</p>
         <div class="stack-sm">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="exportStudySummary()">
+          <button type="button" class="btn btn-secondary btn-sm install-app-btn" id="install-app-btn" onclick="installStudyApp()">
             <i data-lucide="download" aria-hidden="true"></i>
-            <span>Export Revision Sheet</span>
+            <span>Install for offline use</span>
           </button>
+          <p class="install-app-help" id="install-app-help" aria-live="polite"></p>
           <button type="button" class="btn btn-danger-outline btn-sm" id="reset-progress-btn" onclick="handleResetProgress(this)">
             <i data-lucide="rotate-ccw" aria-hidden="true"></i>
             <span>Reset Progress</span>
