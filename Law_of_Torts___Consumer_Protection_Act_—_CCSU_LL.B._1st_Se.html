@@ -395,26 +395,24 @@
       margin-bottom: var(--space-xs);
     }
     .topic-title-row #detail-title {
-      flex: 1 1 auto;
+      flex: 0 1 auto;
       min-width: 0;
+      max-width: calc(100% - 80px);
       margin: 0;
     }
-    .topic-title-row #topic-read-aloud-btn {
+    .topic-title-row > button {
       flex: 0 0 36px;
       width: 36px;
       min-height: 36px;
       padding: 0.25rem;
       margin-top: 0.05rem;
     }
-    #topic-read-aloud-btn span {
+    .topic-title-row > button span {
       display: none;
     }
-    .topic-summary-toolbar,
-    .topic-summary-tools {
+    .header-topic-status {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
     }
     .topic-detail-panel {
       height: 100%;
@@ -520,10 +518,6 @@
     }
     .topic-reader-sources {
       display: contents;
-    }
-    .topic-summary-toolbar {
-      justify-content: space-between;
-      margin-bottom: var(--space-sm);
     }
     .select-control.topic-status-select {
       width: auto;
@@ -1070,6 +1064,10 @@
       }
       .title-band h1 {
         font-size: 0.95rem;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .header-actions {
         gap: 0.25rem;
@@ -1090,13 +1088,6 @@
       }
       .figure-card.topic-summary-card {
         padding: 0.25rem 0.4rem;
-      }
-      .topic-summary-toolbar {
-        gap: 0.25rem;
-        margin-bottom: 0.2rem;
-      }
-      .topic-summary-tools {
-        gap: 0.25rem;
       }
       .topic-summary-card #detail-title {
         padding: 0.1rem 0.35rem;
@@ -1151,20 +1142,6 @@
         margin: 0;
         font-size: 0.8rem;
       }
-      .topic-summary-toolbar > button span,
-      #topic-read-aloud-btn span {
-        display: none;
-      }
-      .topic-summary-toolbar > button,
-      #topic-read-aloud-btn {
-        min-width: 36px;
-        min-height: 36px;
-        padding: 0.2rem;
-      }
-      .topic-title-row #topic-read-aloud-btn {
-        flex-basis: 36px;
-        width: 36px;
-      }
       .select-control.topic-status-select {
         min-width: 6.5rem;
         min-height: 30px;
@@ -1207,6 +1184,23 @@
     }
 
     @media (max-width: 380px) {
+      .title-band h1 {
+        font-size: 0.8rem;
+      }
+      .header-actions {
+        gap: 0.15rem;
+      }
+      .header-actions .btn {
+        min-width: 28px;
+        min-height: 30px;
+        padding: 0.15rem;
+      }
+      .select-control.topic-status-select {
+        width: 5.5rem;
+        min-width: 5.5rem;
+        padding-right: 1.2rem;
+        font-size: 0.68rem;
+      }
       .case-directory-filters {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -1221,6 +1215,14 @@
     <div class="title-band-inner">
       <h1>Torts &amp; Consumer Law</h1>
       <div class="header-actions">
+        <div class="header-topic-status hidden" id="header-topic-status">
+          <label for="topic-study-status" class="visually-hidden">Topic study status</label>
+          <select id="topic-study-status" class="select-control topic-status-select" onchange="setActiveTopicStatus(this.value)">
+            <option value="not_started">Not Started</option>
+            <option value="revising">Revising</option>
+            <option value="mastered">Exam Ready</option>
+          </select>
+        </div>
         <button type="button" class="btn btn-sm header-menu-btn" aria-label="Toggle navigation" title="Toggle navigation" onclick="toggleMobileSidebar()">
           <i data-lucide="menu" aria-hidden="true"></i>
         </button>
@@ -1448,26 +1450,16 @@
         <!-- DEDICATED DETAILED TOPIC PAGE -->
         <article id="topic-detail-panel" class="hidden stack-lg topic-detail-panel">
           <div class="figure-card topic-summary-card">
-            <div class="topic-summary-toolbar">
-              <button type="button" class="btn btn-secondary btn-sm" aria-label="Back to all topics" title="All Topics" onclick="closeTopicDetail()">
+            <div class="topic-title-row">
+              <button type="button" class="btn btn-secondary btn-sm topic-back-btn" aria-label="Back to all topics" title="All Topics" onclick="closeTopicDetail()">
                 <i data-lucide="arrow-left" aria-hidden="true"></i>
                 <span>All Topics</span>
               </button>
-              <div class="topic-summary-tools">
-                <label for="topic-study-status" class="visually-hidden">Topic study status</label>
-                <select id="topic-study-status" class="select-control topic-status-select" onchange="setActiveTopicStatus(this.value)">
-                  <option value="not_started">Not Started</option>
-                  <option value="revising">Revising</option>
-                  <option value="mastered">Exam Ready</option>
-                </select>
-              </div>
-            </div>
-            <div class="topic-title-row">
+              <h2 class="topic-priority-heading" id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem); line-height: 1.12; margin: 0;"></h2>
               <button type="button" class="btn btn-secondary btn-sm" id="topic-read-aloud-btn" aria-label="Read the current topic aloud" title="Read the current topic using your browser's speech voice." onclick="toggleTopicSpeech()">
                 <i data-lucide="volume-2" aria-hidden="true"></i>
                 <span>Read aloud</span>
               </button>
-              <h2 class="topic-priority-heading" id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem); line-height: 1.12; margin: 0;"></h2>
             </div>
             <p id="detail-subtitle" class="muted" style="margin: 0;"></p>
             <span class="visually-hidden" id="topic-speech-status" aria-live="polite">Uses your browser's speech voice to read the topic; it does not generate an AI explanation.</span>
@@ -2903,6 +2895,16 @@
       }
     }
 
+    function updateTopicStatusVisibility() {
+      const statusControl = document.getElementById(`header-topic-status`);
+      const detailPanel = document.getElementById(`topic-detail-panel`);
+      if (!statusControl) return;
+
+      const visible = appState.activeView === `topics` &&
+        detailPanel && !detailPanel.classList.contains(`hidden`);
+      statusControl.classList.toggle(`hidden`, !visible);
+    }
+
     function switchView(viewName, saveFlag = true) {
       if (viewName !== `topics`) stopTopicSpeech();
       appState.activeView = viewName;
@@ -2932,6 +2934,8 @@
         }
       }
 
+      updateTopicStatusVisibility();
+
       const sb = document.getElementById(`app-sidebar`);
       if (sb) sb.classList.remove(`mobile-open`);
 
@@ -2951,6 +2955,7 @@
       if (dirPanel) dirPanel.classList.add(`hidden`);
       if (detailPanel) detailPanel.classList.remove(`hidden`);
 
+      updateTopicStatusVisibility();
       renderTopicDetail(topic);
       renderSidebarTopics();
       persistState();
@@ -2966,6 +2971,7 @@
       const detailPanel = document.getElementById(`topic-detail-panel`);
       if (detailPanel) detailPanel.classList.add(`hidden`);
       if (dirPanel) dirPanel.classList.remove(`hidden`);
+      updateTopicStatusVisibility();
     }
 
     function toggleTopicSpeech() {
