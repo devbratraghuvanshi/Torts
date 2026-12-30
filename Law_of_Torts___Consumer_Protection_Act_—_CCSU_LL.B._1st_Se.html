@@ -1387,7 +1387,7 @@
               <section class="topic-reader-panel" id="topic-exam-panel" data-topic-panel="exam" aria-hidden="true">
                 <div class="figure-card">
                   <div class="section-head" style="margin-bottom: var(--space-sm);">
-                    <h2>CCSU / Source Exam Prompt</h2>
+                    <h2>Question format</h2>
                   </div>
                   <p id="topic-exam-question"></p>
                 </div>
@@ -3104,7 +3104,7 @@
         if (linkedCases.length > 0) navItems.push({ id: `cases`, label: `Key Case Laws (${linkedCases.length})` });
         navItems.push({ id: `blueprints`, label: `Answer Frameworks` });
         navItems.push({ id: `notes`, label: `My Notes` });
-        if (topic.examQuestion) navItems.push({ id: `exam`, label: `Exam Prompt` });
+        if (topic.examQuestion) navItems.push({ id: `exam`, label: `Question format` });
         navListEl.innerHTML = navItems.map(function (item) {
           return `<button type="button" class="topic-panel-nav-btn" data-topic-nav="${item.id}" aria-pressed="false" onclick="showTopicPanel('${item.id}')" title="${item.label}">${item.label}</button>`;
         }).join(``);
