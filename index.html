@@ -784,6 +784,8 @@
       gap: var(--space-xs);
       flex: 1 1 220px;
     }
+    .case-unit-field { max-width: 240px; }
+    .case-flag-field { max-width: 200px; }
     .field-label {
       font-family: var(--font-label);
       font-size: var(--label-size);
@@ -1122,8 +1124,42 @@
       .figure-card {
         padding: var(--space-md);
       }
+      .case-directory-card {
+        padding: 0.65rem;
+      }
+      .case-directory-filters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 0.5rem;
+        margin-bottom: 0.65rem;
+      }
+      .case-directory-filters .field-group {
+        min-width: 0;
+        max-width: none;
+        flex: none;
+        gap: 0.2rem;
+      }
+      .case-search-field {
+        grid-column: 1 / -1;
+      }
+      .case-directory-filters .input-control,
+      .case-directory-filters .select-control {
+        min-height: 40px;
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+      }
       .topic-card {
         padding: var(--space-md);
+      }
+    }
+
+    @media (max-width: 380px) {
+      .case-directory-filters {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .case-search-field {
+        grid-column: auto;
       }
     }
 
@@ -1485,13 +1521,13 @@
           <span class="stamp" id="case-match-counter">Showing 54 cases</span>
         </div>
 
-        <div class="figure-card">
-          <div class="control-row">
-            <div class="field-group">
+        <div class="figure-card case-directory-card">
+          <div class="control-row case-directory-filters">
+            <div class="field-group case-search-field">
               <label for="case-search-input" class="field-label">Search Case Name, Principle, or Fact</label>
               <input type="text" id="case-search-input" class="input-control" placeholder="e.g., Ashby, Rylands, Vidhyawati, Newstead, Snail..." oninput="renderCaseDirectory()">
             </div>
-            <div class="field-group" style="max-width: 240px;">
+            <div class="field-group case-unit-field">
               <label for="case-unit-filter" class="field-label">Filter by Syllabus Unit</label>
               <select id="case-unit-filter" class="select-control" onchange="renderCaseDirectory()">
                 <option value="all">All Units (I&ndash;V)</option>
@@ -1502,7 +1538,7 @@
                 <option value="Unit 5">Unit 5: Consumer Protection</option>
               </select>
             </div>
-            <div class="field-group" style="max-width: 200px;">
+            <div class="field-group case-flag-field">
               <label for="case-flag-filter" class="field-label">Revision Flag</label>
               <select id="case-flag-filter" class="select-control" onchange="renderCaseDirectory()">
                 <option value="all">All Cases</option>
