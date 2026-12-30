@@ -15,6 +15,7 @@
   <style>
     :root {
       color-scheme: light;
+      --app-header-height: 54px;
 
       /* Page and surfaces (Charter) */
       --background: #f7f4ec;
@@ -103,6 +104,9 @@
       overflow-x: clip;
       margin: 0;
       padding: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: hidden;
       background-color: var(--background);
       color: var(--on-surface);
       font-family: var(--font-body);
@@ -110,7 +114,7 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    header { position: static !important; }
+    header { position: sticky !important; top: 0; z-index: 100; }
 
     /* Focus rings */
     :focus-visible {
@@ -131,50 +135,34 @@
     .title-band {
       background: var(--primary);
       color: var(--on-primary);
-      padding: var(--space-lg) var(--space-lg) var(--space-lg);
-      border-bottom: 3px solid var(--outline);
+      padding: 0.5rem var(--space-md);
+      border-bottom: 2px solid var(--outline);
     }
     .title-band-inner {
-      max-width: 1320px;
+      max-width: 1600px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--space-lg);
-      align-items: end;
-    }
-    .title-kicker {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--on-navy-brass);
-      margin: 0 0 var(--space-xs);
+      gap: var(--space-md);
+      align-items: center;
     }
     .title-band h1 {
       font-family: var(--font-headline);
       font-weight: 400;
-      font-size: var(--display-size);
+      font-size: clamp(1.05rem, 0.98rem + 0.55vw, 1.4rem);
       line-height: 1.1;
       letter-spacing: -0.01em;
       color: var(--on-primary);
       margin: 0;
-      padding-bottom: var(--space-sm);
-      border-bottom: 1px solid var(--outline);
     }
-    .title-band .lede {
-      color: var(--on-navy-muted);
-      font-size: var(--body-size);
-      margin: var(--space-sm) 0 0;
-      max-width: 72ch;
-    }
-    .header-meta-block {
-      text-align: right;
-      border-left: 1px solid var(--outline);
-      padding-left: var(--space-lg);
+    .header-actions {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
     }
     .install-app-btn {
-      margin-top: var(--space-sm);
+      margin: 0;
       background: var(--on-primary);
       color: var(--primary);
       border: 1px solid var(--outline);
@@ -186,57 +174,54 @@
       display: none;
     }
     .install-app-help {
-      max-width: 22rem;
-      margin: var(--space-xs) 0 0;
-      color: var(--on-navy-muted);
+      position: absolute;
+      top: calc(100% + var(--space-xs));
+      right: 0;
+      z-index: 110;
+      width: min(22rem, calc(100vw - 1rem));
+      margin: 0;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      box-shadow: 0 4px 14px rgb(20 33 61 / 18%);
+      color: var(--on-surface);
       font-size: 0.75rem;
       line-height: 1.4;
     }
-    .header-meta-label {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--on-navy-brass);
-      display: block;
-    }
-    .header-meta-value {
-      font-family: var(--font-headline);
-      font-size: var(--headline-size);
-      font-weight: 400;
-      font-variant-numeric: tabular-nums lining-nums;
-      color: var(--on-primary);
-      display: block;
-      margin-top: var(--space-xs);
-    }
-
-    /* Mobile top nav bar */
-    .mobile-nav-bar {
+    .install-app-help:empty {
       display: none;
-      background: var(--surface-container-low);
-      border-bottom: var(--hairline);
-      padding: var(--space-sm) var(--space-md);
-      gap: var(--space-sm);
-      align-items: center;
-      justify-content: space-between;
+    }
+    .header-menu-btn {
+      display: none;
+      background: transparent;
+      color: var(--on-primary);
+      border: 1px solid var(--outline);
     }
 
     /* Page Grid Layout */
     .page-grid {
       display: grid;
-      grid-template-columns: 270px minmax(0, 1fr);
-      gap: var(--space-lg);
-      padding: var(--space-lg);
-      max-width: 1320px;
+      grid-template-columns: 230px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-md);
+      max-width: 1600px;
+      height: calc(100vh - var(--app-header-height));
+      height: calc(100dvh - var(--app-header-height));
+      min-height: 0;
       margin: 0 auto;
       overflow: hidden;
-      align-items: start;
+      align-items: stretch;
+      position: relative;
     }
     .page-grid * { min-width: 0; }
 
     /* Sidebar Navigation */
     .sidebar {
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--surface-container-low);
       border-top: var(--brass-rule);
       box-shadow: var(--leaf-underline);
@@ -298,43 +283,157 @@
       align-items: center;
       gap: var(--space-sm);
     }
-    .topic-jump-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      border-bottom: var(--hairline);
-      padding: var(--space-sm) var(--space-xs);
-      min-height: 40px;
-      font-family: var(--font-body);
-      font-size: 0.875rem;
-      color: var(--on-surface);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-xs);
-      transition: background-color var(--dur-micro) var(--ease-out);
-    }
-    .topic-jump-btn:hover {
-      background-color: var(--surface-container);
-    }
-    .topic-jump-btn.active {
-      background-color: var(--primary-container);
-      font-weight: 600;
-      color: var(--primary);
-    }
-    .topic-jump-title {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
     /* Main Content Area */
     .main-canvas {
       display: flex;
       flex-direction: column;
-      gap: var(--space-lg);
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .main-canvas > section {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .topic-summary-card {
+      padding: 0.75rem 1rem;
+    }
+    .topic-summary-toolbar,
+    .topic-summary-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .topic-detail-panel {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      gap: var(--space-md);
+    }
+    .topic-reader-grid {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+      gap: var(--space-md);
+    }
+    .topic-panel-nav {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+    }
+    .topic-panel-nav-title {
+      margin: 0 0 var(--space-xs);
+      padding: 0 var(--space-xs) var(--space-xs);
+      border-bottom: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .select-control.topic-panel-select {
+      display: none;
+      width: 100%;
+      min-height: 36px;
+      margin-bottom: var(--space-sm);
+      padding: 0.3rem 1.8rem 0.3rem 0.5rem;
+      font-size: 0.8125rem;
+    }
+    .topic-panel-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .topic-panel-nav-btn {
+      width: 100%;
+      min-height: 38px;
+      padding: 0.4rem 0.5rem;
+      border: 0;
+      border-left: 2px solid transparent;
+      background: transparent;
+      color: var(--on-surface);
+      font: inherit;
+      font-size: 0.8125rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .topic-panel-nav-btn:hover {
+      background: var(--surface-container);
+    }
+    .topic-panel-nav-btn.active {
+      border-left-color: var(--outline);
+      background: var(--primary-container);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .topic-panel-nav-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      margin-top: auto;
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .topic-panel-nav-footer .btn {
+      min-width: 0;
+      padding: 0.35rem;
+      font-size: 0.75rem;
+    }
+    .topic-reader-panels {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .topic-reader-panel {
+      display: none;
+      grid-area: 1 / 1;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 0.25rem;
+    }
+    .topic-reader-panel.active {
+      display: block;
+    }
+    .topic-reader-sources {
+      display: contents;
+    }
+    .topic-summary-toolbar {
+      justify-content: space-between;
+      margin-bottom: var(--space-sm);
+    }
+    .select-control.topic-status-select {
+      width: auto;
+      min-width: 8.5rem;
+      min-height: 36px;
+      padding: 0.3rem 1.8rem 0.3rem 0.5rem;
+      font-size: 0.8125rem;
+    }
+    .topic-exam-alert {
+      padding: 0.65rem 0.9rem;
+    }
+    .topic-exam-alert summary {
+      cursor: pointer;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .topic-exam-alert p {
+      margin: var(--space-sm) 0 0;
     }
 
     /* Typography helpers */
@@ -816,6 +915,17 @@
 
     /* Utility */
     .hidden { display: none !important; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .muted { color: var(--on-surface-variant); }
     .tabular { font-variant-numeric: tabular-nums lining-nums; }
     .stack-sm { display: flex; flex-direction: column; gap: var(--space-sm); }
@@ -825,41 +935,85 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 920px) {
+      :root { --app-header-height: 50px; }
       .page-grid {
         grid-template-columns: 1fr;
-        padding: var(--space-md);
+        padding: 0.5rem;
       }
       .sidebar {
         display: none;
       }
       .sidebar.mobile-open {
         display: flex;
-      }
-      .mobile-nav-bar {
-        display: flex;
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        right: 0.5rem;
+        z-index: 90;
+        height: auto;
+        max-height: calc(100% - 1rem);
+        box-shadow: 0 8px 24px rgb(20 33 61 / 20%);
       }
       .two-col-asymmetric {
         grid-template-columns: 1fr;
       }
-      .title-band-inner {
-        grid-template-columns: 1fr;
-      }
-      .header-meta-block {
-        text-align: left;
-        border-left: none;
-        border-top: 1px solid var(--outline);
-        padding-left: 0;
-        padding-top: var(--space-sm);
+      .header-menu-btn {
+        display: inline-flex;
       }
     }
 
     @media (max-width: 640px) {
-      .page-grid {
-        grid-template-columns: 1fr;
-        padding: var(--space-sm);
-      }
       .title-band {
-        padding: var(--space-md);
+        padding: 0.4rem 0.55rem;
+      }
+      .title-band-inner {
+        gap: var(--space-xs);
+      }
+      .title-band h1 {
+        font-size: 1.05rem;
+      }
+      .header-actions {
+        gap: 0.35rem;
+      }
+      .install-app-btn span {
+        display: none;
+      }
+      .install-app-btn {
+        min-width: 36px;
+        padding: 0.35rem;
+      }
+      .header-menu-btn {
+        min-width: 36px;
+        padding: 0.35rem;
+      }
+      .topic-reader-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: var(--space-sm);
+      }
+      .topic-panel-nav {
+        max-height: none;
+        overflow: visible;
+      }
+      .topic-panel-nav-list {
+        display: none;
+      }
+      .select-control.topic-panel-select {
+        display: block;
+      }
+      .topic-summary-toolbar > button span,
+      #topic-read-aloud-btn span {
+        display: none;
+      }
+      .topic-summary-toolbar > button,
+      #topic-read-aloud-btn {
+        min-width: 36px;
+        padding: 0.35rem;
+      }
+      .topic-panel-nav-footer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: var(--space-xs);
+        padding-top: var(--space-xs);
       }
       .figure-card {
         padding: var(--space-md);
@@ -875,14 +1029,11 @@
   <!-- NAVY TITLE BAND -->
   <header class="title-band">
     <div class="title-band-inner">
-      <div>
-        <p class="title-kicker">Chaudhary Charan Singh University (CCSU) &middot; LL.B. First Semester &middot; Paper Code K-1003</p>
-        <h1>Law of Torts &amp; Consumer Protection Act</h1>
-        <p class="lede">Examination Preparation Dashboard, Priority-Wise Study Plan, Case Law Directory &amp; Answer Writing Dossier — grounded in the CCSU study material (Units I–V).</p>
-      </div>
-      <div class="header-meta-block">
-        <span class="header-meta-label">Overall Study Readiness</span>
-        <span class="header-meta-value" id="header-readiness-pct">0%</span>
+      <h1>Torts &amp; Consumer Law</h1>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm header-menu-btn" aria-label="Toggle navigation" title="Toggle navigation" onclick="toggleMobileSidebar()">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
         <button type="button" class="btn btn-sm install-app-btn" id="install-app-btn" onclick="installStudyApp()">
           <i data-lucide="download" aria-hidden="true"></i>
           <span>Install App</span>
@@ -891,15 +1042,6 @@
       </div>
     </div>
   </header>
-
-  <!-- MOBILE NAVIGATION BAR -->
-  <div class="mobile-nav-bar">
-    <span class="section-kicker" id="mobile-current-view-label">01 &middot; Dashboard</span>
-    <button type="button" class="btn btn-secondary btn-sm" onclick="toggleMobileSidebar()">
-      <i data-lucide="menu" aria-hidden="true"></i>
-      <span>Menu &amp; Topics</span>
-    </button>
-  </div>
 
   <div class="page-grid">
     <!-- SIDEBAR NAVIGATION -->
@@ -938,13 +1080,10 @@
       </div>
 
       <div>
-        <p class="sidebar-section-label">Priority 1 &mdash; Must Prepare</p>
-        <div id="sidebar-p1-list" class="stack-sm"></div>
-      </div>
-
-      <div>
-        <p class="sidebar-section-label">Priority 2 &amp; 3 Quick Jump</p>
-        <div id="sidebar-p23-list" class="stack-sm"></div>
+        <label for="sidebar-topic-select" class="sidebar-section-label">Jump to topic</label>
+        <select id="sidebar-topic-select" class="select-control" aria-label="Jump to a study topic" onchange="if (this.value) openTopic(this.value)">
+          <option value="">Choose a topic…</option>
+        </select>
       </div>
 
       <div>
@@ -1118,71 +1257,83 @@
         </div>
 
         <!-- DEDICATED DETAILED TOPIC PAGE -->
-        <article id="topic-detail-panel" class="hidden stack-lg">
-          <div class="inline-actions" style="justify-content: space-between; border-bottom: var(--hairline); padding-bottom: var(--space-sm);">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="closeTopicDetail()">
-              <i data-lucide="arrow-left" aria-hidden="true"></i>
-              <span>Back to All Topics</span>
-            </button>
-            <div class="inline-actions">
-              <span class="field-label" style="margin-right: var(--space-xs);">Study Status:</span>
-              <button type="button" class="btn btn-secondary btn-sm" id="status-btn-none" onclick="setActiveTopicStatus('not_started')">Not Started</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="status-btn-review" onclick="setActiveTopicStatus('revising')">Revising</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="status-btn-done" onclick="setActiveTopicStatus('mastered')">Exam Ready</button>
-            </div>
-          </div>
-
-          <div class="figure-card">
-            <div class="inline-actions" style="margin-bottom: var(--space-sm);" id="detail-badges"></div>
-            <h2 id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: var(--display-size); margin: 0 0 var(--space-xs);"></h2>
-            <p id="detail-subtitle" class="muted" style="margin: 0;"></p>
-            <div class="inline-actions" style="margin-top: var(--space-md);">
-              <button type="button" class="btn btn-secondary btn-sm" id="topic-read-aloud-btn" onclick="toggleTopicSpeech()">
-                <i data-lucide="volume-2" aria-hidden="true"></i>
-                <span>Read topic aloud</span>
+        <article id="topic-detail-panel" class="hidden stack-lg topic-detail-panel">
+          <div class="figure-card topic-summary-card">
+            <div class="topic-summary-toolbar">
+              <button type="button" class="btn btn-secondary btn-sm" aria-label="Back to all topics" title="All Topics" onclick="closeTopicDetail()">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+                <span>All Topics</span>
               </button>
-              <span class="muted" id="topic-speech-status" aria-live="polite">Uses your browser's speech voice to read the topic; it does not generate an AI explanation.</span>
-            </div>
-          </div>
-
-          <div id="detail-exam-alert" class="callout hidden"></div>
-
-          <div id="detail-body-content" class="stack-lg"></div>
-
-          <!-- CCSU 4 / 10 / 20 MARK ANSWER BLUEPRINT FOR THIS TOPIC -->
-          <div class="figure-card">
-            <div class="section-head" style="margin-bottom: var(--space-sm);">
-              <div>
-                <span class="section-kicker">CCSU Exam Strategy</span>
-                <h2>Structured Answer Frameworks for This Topic</h2>
+              <div class="topic-summary-tools">
+                <label for="topic-study-status" class="visually-hidden">Topic study status</label>
+                <select id="topic-study-status" class="select-control topic-status-select" onchange="setActiveTopicStatus(this.value)">
+                  <option value="not_started">Not Started</option>
+                  <option value="revising">Revising</option>
+                  <option value="mastered">Exam Ready</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="topic-read-aloud-btn" aria-label="Read the current topic aloud" title="Read the current topic using your browser's speech voice." onclick="toggleTopicSpeech()">
+                  <i data-lucide="volume-2" aria-hidden="true"></i>
+                  <span>Read aloud</span>
+                </button>
               </div>
             </div>
-            <div class="blueprint-tabs">
-              <button type="button" class="btn btn-secondary btn-sm active-state" id="bp-tab-4" onclick="showTopicBlueprint('4')">4-Mark Short Answer</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="bp-tab-10" onclick="showTopicBlueprint('10')">10-Mark Medium Answer</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="bp-tab-20" onclick="showTopicBlueprint('20')">20-Mark Long Essay</button>
-            </div>
-            <div id="topic-blueprint-content" class="callout"></div>
+            <div class="inline-actions" style="margin-bottom: var(--space-sm);" id="detail-badges"></div>
+            <h2 id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.55rem, 1.35rem + 0.5vw, 1.9rem); margin: 0 0 var(--space-xs);"></h2>
+            <p id="detail-subtitle" class="muted" style="margin: 0;"></p>
+            <span class="visually-hidden" id="topic-speech-status" aria-live="polite">Uses your browser's speech voice to read the topic; it does not generate an AI explanation.</span>
           </div>
 
-          <!-- PERSONAL REVISION NOTES -->
-          <div class="figure-card">
-            <div class="section-head" style="margin-bottom: var(--space-sm);">
-              <div>
-                <span class="section-kicker">Personal Revision Sheet</span>
-                <h2>My Mnemonics &amp; Key Points</h2>
+          <details id="detail-exam-alert" class="callout topic-exam-alert hidden"></details>
+
+          <div class="topic-reader-grid">
+            <nav class="topic-panel-nav" aria-label="Sections in this topic">
+              <label for="topic-panel-select" class="topic-panel-nav-title">Jump to section</label>
+              <select id="topic-panel-select" class="select-control topic-panel-select" aria-label="Jump to a topic section" onchange="showTopicPanel(this.value)">
+                <option value="section-0">Select a section</option>
+              </select>
+              <div class="topic-panel-nav-list" id="topic-panel-nav-list"></div>
+              <div class="topic-panel-nav-footer">
+                <button type="button" class="btn btn-secondary btn-sm" id="prev-topic-btn" title="Previous topic" onclick="navigateTopicOffset(-1)">&larr; Previous</button>
+                <button type="button" class="btn btn-primary btn-sm" id="next-topic-btn" title="Next topic" onclick="navigateTopicOffset(1)">Next &rarr;</button>
               </div>
-              <span class="muted" id="note-save-indicator" style="font-size: 0.8rem;">Saved automatically</span>
-            </div>
-            <div class="field-group">
-              <label for="topic-personal-notes" class="field-label">Topic Notes (persisted across sessions)</label>
-              <textarea id="topic-personal-notes" class="textarea-control" placeholder="Jot down case mnemonics, section numbers, or exam hooks for this topic..." oninput="savePersonalTopicNote(this.value)"></textarea>
-            </div>
-          </div>
+            </nav>
 
-          <div class="inline-actions" style="justify-content: space-between;">
-            <button type="button" class="btn btn-secondary" id="prev-topic-btn" onclick="navigateTopicOffset(-1)">&larr; Previous Topic</button>
-            <button type="button" class="btn btn-primary" id="next-topic-btn" onclick="navigateTopicOffset(1)">Next Topic &rarr;</button>
+            <div class="topic-reader-panels" id="topic-reader-panels">
+              <div id="detail-body-content" class="topic-reader-sources"></div>
+
+              <section class="topic-reader-panel" id="topic-blueprint-panel" data-topic-panel="blueprints" aria-hidden="true">
+                <div class="figure-card">
+                  <div class="section-head" style="margin-bottom: var(--space-sm);">
+                    <div>
+                      <span class="section-kicker">CCSU Exam Strategy</span>
+                      <h2>Structured Answer Frameworks for This Topic</h2>
+                    </div>
+                  </div>
+                  <div class="blueprint-tabs">
+                    <button type="button" class="btn btn-secondary btn-sm active-state" id="bp-tab-4" onclick="showTopicBlueprint('4')">4-Mark Short Answer</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="bp-tab-10" onclick="showTopicBlueprint('10')">10-Mark Medium Answer</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="bp-tab-20" onclick="showTopicBlueprint('20')">20-Mark Long Essay</button>
+                  </div>
+                  <div id="topic-blueprint-content" class="callout"></div>
+                </div>
+              </section>
+
+              <section class="topic-reader-panel" id="topic-notes-panel" data-topic-panel="notes" aria-hidden="true">
+                <div class="figure-card">
+                  <div class="section-head" style="margin-bottom: var(--space-sm);">
+                    <div>
+                      <span class="section-kicker">Personal Revision Sheet</span>
+                      <h2>My Mnemonics &amp; Key Points</h2>
+                    </div>
+                    <span class="muted" id="note-save-indicator" style="font-size: 0.8rem;">Saved automatically</span>
+                  </div>
+                  <div class="field-group">
+                    <label for="topic-personal-notes" class="field-label">Topic Notes (persisted across sessions)</label>
+                    <textarea id="topic-personal-notes" class="textarea-control" placeholder="Jot down case mnemonics, section numbers, or exam hooks for this topic..." oninput="savePersonalTopicNote(this.value)"></textarea>
+                  </div>
+                </div>
+              </section>
+            </div>
           </div>
         </article>
       </section>
@@ -2458,7 +2609,7 @@
     // APPLICATION STATE (PERSISTED VIA window.notebookAppApi)
     // =========================================================================
     let appState = {
-      activeView: `dashboard`,
+      activeView: `topics`,
       activeTopicId: `defamation`,
       topicStatuses: {},      // { [topicId]: 'not_started' | 'revising' | 'mastered' }
       topicNotes: {},         // { [topicId]: string }
@@ -2472,6 +2623,7 @@
     let dashPriorityFilter = `all`;
     let dirPriorityFilter = `all`;
     let activeBlueprintTier = `4`;
+    let activeTopicPanel = `section-0`;
     let topicSpeechUtterance = null;
 
     // =========================================================================
@@ -2483,7 +2635,7 @@
           const saved = await window.notebookAppApi.getAppState();
           if (saved && typeof saved === `object`) {
             appState = {
-              activeView: saved.activeView || `dashboard`,
+              activeView: saved.activeView || `topics`,
               activeTopicId: saved.activeTopicId || `defamation`,
               topicStatuses: saved.topicStatuses || {},
               topicNotes: saved.topicNotes || {},
@@ -2507,7 +2659,13 @@
       renderSuggestedQuestions();
       renderQuiz();
       updateAllMetricsAndCharts();
-      switchView(appState.activeView || `dashboard`, false);
+      const startView = appState.activeView || `topics`;
+      if (startView === `topics`) {
+        const startTopic = TOPICS_DATA.find(function (topic) { return topic.id === appState.activeTopicId; }) || TOPICS_DATA[0];
+        openTopic(startTopic.id);
+      } else {
+        switchView(startView, false);
+      }
 
       if (window.lucide && typeof window.lucide.createIcons === `function`) {
         window.lucide.createIcons();
@@ -2552,16 +2710,6 @@
         }
       });
 
-      const mobileLabel = document.getElementById(`mobile-current-view-label`);
-      const labels = {
-        dashboard: `01 · Dashboard`,
-        topics: `02 · Study Topics`,
-        cases: `03 · Case Law Index`,
-        practice: `04 · Exam Lab & Quiz`,
-        revision: `05 · Quick Revision`
-      };
-      if (mobileLabel) mobileLabel.textContent = labels[viewName] || `Dashboard`;
-
       if (viewName === `dashboard`) {
         renderCharts();
       }
@@ -2585,6 +2733,7 @@
       if (!topic) return;
       stopTopicSpeech();
       appState.activeTopicId = topicId;
+      activeTopicPanel = `section-0`;
       switchView(`topics`, false);
 
       const dirPanel = document.getElementById(`topics-directory-panel`);
@@ -2599,7 +2748,6 @@
       if (window.lucide && typeof window.lucide.createIcons === `function`) {
         window.lucide.createIcons();
       }
-      window.scrollTo({ top: 0, behavior: `smooth` });
     }
 
     function closeTopicDetail() {
@@ -2661,13 +2809,13 @@
       utterance.onend = function () {
         if (topicSpeechUtterance !== utterance) return;
         topicSpeechUtterance = null;
-        if (buttonText) buttonText.textContent = `Read topic aloud`;
+        if (buttonText) buttonText.textContent = `Read aloud`;
         if (status) status.textContent = `Finished reading ${topic.title}.`;
       };
       utterance.onerror = function (event) {
         if (topicSpeechUtterance !== utterance) return;
         topicSpeechUtterance = null;
-        if (buttonText) buttonText.textContent = `Read topic aloud`;
+        if (buttonText) buttonText.textContent = `Read aloud`;
         if (status) status.textContent = event.error === `canceled` || event.error === `interrupted`
           ? `Reading stopped.`
           : `The browser could not read this topic aloud.`;
@@ -2682,7 +2830,7 @@
       window.speechSynthesis.cancel();
       const buttonText = document.querySelector(`#topic-read-aloud-btn span`);
       const status = document.getElementById(`topic-speech-status`);
-      if (buttonText) buttonText.textContent = `Read topic aloud`;
+      if (buttonText) buttonText.textContent = `Read aloud`;
       if (status) status.textContent = `Reading stopped.`;
       utterance.onend = null;
       utterance.onerror = null;
@@ -2713,27 +2861,15 @@
     }
 
     function renderSidebarTopics() {
-      const p1Container = document.getElementById(`sidebar-p1-list`);
-      const p23Container = document.getElementById(`sidebar-p23-list`);
-      if (!p1Container || !p23Container) return;
+      const topicSelect = document.getElementById(`sidebar-topic-select`);
+      if (!topicSelect) return;
 
-      let p1Html = ``;
-      let p23Html = ``;
-
-      TOPICS_DATA.forEach(function (t) {
+      topicSelect.innerHTML = `<option value="">Choose a topic…</option>` + TOPICS_DATA.map(function (t) {
         const status = appState.topicStatuses[t.id] || `not_started`;
-        const mark = status === `mastered` ? `&#10003; ` : (status === `revising` ? `&#9679; ` : ``);
-        const isActive = (appState.activeView === `topics` && appState.activeTopicId === t.id) ? `active` : ``;
-        const btn = `<button type="button" class="topic-jump-btn ${isActive}" onclick="openTopic('${t.id}')">
-          <span class="topic-jump-title">${mark}${t.title}</span>
-          <span class="stamp" style="font-size: 0.65rem; padding: 0.08rem 0.3rem;">${t.priority}</span>
-        </button>`;
-        if (t.priority === `P1`) p1Html += btn;
-        else p23Html += btn;
-      });
-
-      p1Container.innerHTML = p1Html;
-      p23Container.innerHTML = p23Html;
+        const statusLabel = status === `mastered` ? ` · Exam Ready` : (status === `revising` ? ` · Revising` : ``);
+        return `<option value="${t.id}">${t.priority} · ${t.title}${statusLabel}</option>`;
+      }).join(``);
+      topicSelect.value = appState.activeTopicId || ``;
     }
 
     function filterDashboardPriority(filter) {
@@ -2810,7 +2946,7 @@
       if (topicSpeechUtterance) stopTopicSpeech();
       const readAloudButtonText = document.querySelector(`#topic-read-aloud-btn span`);
       const speechStatus = document.getElementById(`topic-speech-status`);
-      if (readAloudButtonText) readAloudButtonText.textContent = `Read topic aloud`;
+      if (readAloudButtonText) readAloudButtonText.textContent = `Read aloud`;
       if (speechStatus) speechStatus.textContent = `Uses your browser's speech voice to read the topic; it does not generate an AI explanation.`;
 
       const badgesEl = document.getElementById(`detail-badges`);
@@ -2818,15 +2954,16 @@
       const subEl = document.getElementById(`detail-subtitle`);
       const examAlertEl = document.getElementById(`detail-exam-alert`);
       const bodyEl = document.getElementById(`detail-body-content`);
+      const navListEl = document.getElementById(`topic-panel-nav-list`);
       const notesEl = document.getElementById(`topic-personal-notes`);
 
       const status = appState.topicStatuses[topic.id] || `not_started`;
+      const linkedCases = CASE_LAWS.filter(function (c) { return topic.caseIds.indexOf(c.id) !== -1; });
 
       if (badgesEl) {
         badgesEl.innerHTML = `
           <span class="${getPriorityStampClass(topic.priority)}">${topic.priorityLabel}</span>
           <span class="stamp stamp-source">${topic.unit} &middot; Source ${topic.pages}</span>
-          ${getStatusBadgeHtml(status)}
         `;
       }
       if (titleEl) titleEl.textContent = topic.title;
@@ -2835,69 +2972,93 @@
       if (examAlertEl) {
         if (topic.examQuestion) {
           examAlertEl.classList.remove(`hidden`);
-          examAlertEl.innerHTML = `<div class="callout-title"><i data-lucide="file-text" aria-hidden="true"></i><span>CCSU / Source Exam Prompt</span></div><p style="margin: 0;">${topic.examQuestion}</p>`;
+          examAlertEl.open = false;
+          examAlertEl.innerHTML = `<summary>CCSU / Source Exam Prompt</summary><p>${topic.examQuestion}</p>`;
         } else {
           examAlertEl.classList.add(`hidden`);
         }
       }
 
       if (bodyEl) {
-        let html = topic.sections.map(function (sec) {
+        let html = topic.sections.map(function (sec, index) {
+          const panelId = `section-${index}`;
+          const active = panelId === activeTopicPanel;
           const boxClass = sec.supplementary ? `callout-supplementary` : `figure-card`;
           const badgeClass = sec.supplementary ? `stamp stamp-p2` : `stamp stamp-source`;
           return `
-            <div class="${boxClass}">
-              <div class="section-head" style="margin-bottom: var(--space-sm);">
-                <h2 style="font-size: var(--headline-size);">${sec.heading}</h2>
-                <span class="${badgeClass}">${sec.sourceTag}</span>
+            <section class="topic-reader-panel ${active ? `active` : ``}" data-topic-panel="${panelId}" aria-hidden="${!active}">
+              <div class="${boxClass}">
+                <div class="section-head" style="margin-bottom: var(--space-sm);">
+                  <h2 style="font-size: var(--headline-size);">${sec.heading}</h2>
+                  <span class="${badgeClass}">${sec.sourceTag}</span>
+                </div>
+                <div>${sec.html}</div>
               </div>
-              <div>${sec.html}</div>
-            </div>
+            </section>
           `;
         }).join(``);
 
-        // Associated Case Laws from Index
-        const linkedCases = CASE_LAWS.filter(function (c) { return topic.caseIds.indexOf(c.id) !== -1; });
         if (linkedCases.length > 0) {
           html += `
-            <div class="figure-card">
-              <div class="section-head" style="margin-bottom: var(--space-sm);">
-                <div>
-                  <span class="section-kicker">Precedents for This Topic</span>
-                  <h2>Key Case Laws (${linkedCases.length})</h2>
+            <section class="topic-reader-panel" data-topic-panel="cases" aria-hidden="true">
+              <div class="figure-card">
+                <div class="section-head" style="margin-bottom: var(--space-sm);">
+                  <div>
+                    <span class="section-kicker">Precedents for This Topic</span>
+                    <h2>Key Case Laws (${linkedCases.length})</h2>
+                  </div>
+                </div>
+                <div class="card-grid">
+                  ${linkedCases.map(function (c) {
+                    const isFlagged = appState.flaggedCases.indexOf(c.id) !== -1;
+                    return `
+                      <div class="case-card">
+                        <div style="display: flex; justify-content: space-between; gap: var(--space-xs); align-items: start;">
+                          <span class="case-citation">${c.citation} &middot; Source ${c.pages}</span>
+                          <button type="button" class="btn btn-secondary btn-sm" style="min-height: 28px; padding: 0.15rem 0.45rem;" onclick="toggleFlagCase('${c.id}')">
+                            ${isFlagged ? `&#9733; Flagged` : `&#9734; Flag`}
+                          </button>
+                        </div>
+                        <div class="case-name">${c.name}</div>
+                        <p style="font-size: 0.875rem;"><strong>Facts:</strong> ${c.facts}</p>
+                        <p style="font-size: 0.875rem; margin-bottom: 0;"><strong>Principle:</strong> ${c.principle}</p>
+                      </div>
+                    `;
+                  }).join(``)}
                 </div>
               </div>
-              <div class="card-grid">
-                ${linkedCases.map(function (c) {
-                  const isFlagged = appState.flaggedCases.indexOf(c.id) !== -1;
-                  return `
-                    <div class="case-card">
-                      <div style="display: flex; justify-content: space-between; gap: var(--space-xs); align-items: start;">
-                        <span class="case-citation">${c.citation} &middot; Source ${c.pages}</span>
-                        <button type="button" class="btn btn-secondary btn-sm" style="min-height: 28px; padding: 0.15rem 0.45rem;" onclick="toggleFlagCase('${c.id}')">
-                          ${isFlagged ? `&#9733; Flagged` : `&#9734; Flag`}
-                        </button>
-                      </div>
-                      <div class="case-name">${c.name}</div>
-                      <p style="font-size: 0.875rem;"><strong>Facts:</strong> ${c.facts}</p>
-                      <p style="font-size: 0.875rem; margin-bottom: 0;"><strong>Principle:</strong> ${c.principle}</p>
-                    </div>
-                  `;
-                }).join(``)}
-              </div>
-            </div>
+            </section>
           `;
         }
 
         bodyEl.innerHTML = html;
       }
 
+      if (navListEl) {
+        const navItems = topic.sections.map(function (section, index) {
+          return { id: `section-${index}`, label: section.heading };
+        });
+        if (linkedCases.length > 0) navItems.push({ id: `cases`, label: `Key Case Laws (${linkedCases.length})` });
+        navItems.push({ id: `blueprints`, label: `Answer Frameworks` });
+        navItems.push({ id: `notes`, label: `My Notes` });
+        navListEl.innerHTML = navItems.map(function (item) {
+          return `<button type="button" class="topic-panel-nav-btn" data-topic-nav="${item.id}" aria-pressed="false" onclick="showTopicPanel('${item.id}')" title="${item.label}">${item.label}</button>`;
+        }).join(``);
+        const panelSelect = document.getElementById(`topic-panel-select`);
+        if (panelSelect) {
+          panelSelect.innerHTML = navItems.map(function (item) {
+            return `<option value="${item.id}">${item.label}</option>`;
+          }).join(``);
+        }
+      }
+
       if (notesEl) {
         notesEl.value = appState.topicNotes[topic.id] || ``;
       }
 
-      updateTopicStatusButtons(status);
+      updateTopicStatusControl(status);
       showTopicBlueprint(activeBlueprintTier);
+      showTopicPanel(activeTopicPanel);
 
       const idx = TOPICS_DATA.findIndex(function (t) { return t.id === topic.id; });
       const prevBtn = document.getElementById(`prev-topic-btn`);
@@ -2906,19 +3067,31 @@
       if (nextBtn) nextBtn.disabled = idx >= TOPICS_DATA.length - 1;
     }
 
-    function updateTopicStatusButtons(status) {
-      const mapping = {
-        not_started: `status-btn-none`,
-        revising: `status-btn-review`,
-        mastered: `status-btn-done`
-      };
-      Object.keys(mapping).forEach(function (k) {
-        const el = document.getElementById(mapping[k]);
-        if (el) {
-          if (k === status) el.classList.add(`active-state`);
-          else el.classList.remove(`active-state`);
-        }
+    function showTopicPanel(panelId) {
+      const panels = Array.from(document.querySelectorAll(`#topic-reader-panels [data-topic-panel]`));
+      const panel = panels.find(function (item) { return item.dataset.topicPanel === panelId; });
+      if (!panel) return;
+
+      activeTopicPanel = panelId;
+      panels.forEach(function (item) {
+        const active = item === panel;
+        item.classList.toggle(`active`, active);
+        item.setAttribute(`aria-hidden`, String(!active));
       });
+
+      document.querySelectorAll(`#topic-panel-nav-list [data-topic-nav]`).forEach(function (button) {
+        const active = button.dataset.topicNav === panelId;
+        button.classList.toggle(`active`, active);
+        button.setAttribute(`aria-pressed`, String(active));
+      });
+      const panelSelect = document.getElementById(`topic-panel-select`);
+      if (panelSelect) panelSelect.value = panelId;
+      panel.scrollTop = 0;
+    }
+
+    function updateTopicStatusControl(status) {
+      const statusSelect = document.getElementById(`topic-study-status`);
+      if (statusSelect) statusSelect.value = status;
     }
 
     function setActiveTopicStatus(status) {
@@ -3196,14 +3369,12 @@
       });
 
       const pct = Math.round((mastered / total) * 100);
-      const headerPct = document.getElementById(`header-readiness-pct`);
       const kpiMastered = document.getElementById(`kpi-mastered-count`);
       const kpiBar = document.getElementById(`kpi-mastered-bar`);
       const kpiP1 = document.getElementById(`kpi-p1-count`);
       const kpiP1Status = document.getElementById(`kpi-p1-status`);
       const kpiFlagged = document.getElementById(`kpi-flagged-cases`);
 
-      if (headerPct) headerPct.textContent = pct + `%`;
       if (kpiMastered) kpiMastered.textContent = mastered + ` / ` + total;
       if (kpiBar) kpiBar.style.width = pct + `%`;
       if (kpiP1) kpiP1.textContent = p1Mastered + ` / 4`;
