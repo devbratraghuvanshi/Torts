@@ -1067,6 +1067,12 @@
     .stack-sm { display: flex; flex-direction: column; gap: var(--space-sm); }
     .stack-md { display: flex; flex-direction: column; gap: var(--space-md); }
     .stack-lg { display: flex; flex-direction: column; gap: var(--space-lg); }
+    #view-cases {
+      gap: 0.35rem;
+    }
+    #view-cases > .section-head {
+      margin-bottom: 0;
+    }
     .inline-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
 
     /* Responsive Breakpoints */
@@ -1201,11 +1207,7 @@
       .case-directory-card {
         padding: 0.65rem;
       }
-      #view-cases {
-        gap: 0.35rem;
-      }
       #view-cases > .section-head {
-        margin-bottom: 0;
         padding-bottom: 0.25rem;
       }
       .case-directory-filters {
@@ -1600,8 +1602,7 @@
         <div class="figure-card case-directory-card">
           <div class="control-row case-directory-filters">
             <div class="field-group case-unit-field">
-              <label for="case-unit-filter" class="field-label">Filter by Syllabus Unit</label>
-              <select id="case-unit-filter" class="select-control" onchange="renderCaseDirectory()">
+              <select id="case-unit-filter" class="select-control" aria-label="Filter by syllabus unit" onchange="renderCaseDirectory()">
                 <option value="all">All Units (I&ndash;V)</option>
                 <option value="Unit 1">Unit 1: Torts, Damage &amp; Strict Liability</option>
                 <option value="Unit 2">Unit 2: General Defences</option>
@@ -1611,8 +1612,7 @@
               </select>
             </div>
             <div class="field-group case-flag-field">
-              <label for="case-flag-filter" class="field-label">Revision Flag</label>
-              <select id="case-flag-filter" class="select-control" onchange="renderCaseDirectory()">
+              <select id="case-flag-filter" class="select-control" aria-label="Filter cases by revision flag" onchange="renderCaseDirectory()">
                 <option value="all">All Cases</option>
                 <option value="flagged">Flagged Only</option>
               </select>
