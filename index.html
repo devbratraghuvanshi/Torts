@@ -1518,7 +1518,6 @@
             <span class="section-kicker">Precedent &amp; Ratio Decidendi</span>
             <h2>Complete Case Law Directory</h2>
           </div>
-          <span class="stamp" id="case-match-counter">Showing 54 cases</span>
         </div>
 
         <div class="figure-card case-directory-card">
@@ -3312,7 +3311,6 @@
       const unitEl = document.getElementById(`case-unit-filter`);
       const flagEl = document.getElementById(`case-flag-filter`);
       const tbody = document.getElementById(`case-table-body`);
-      const counterEl = document.getElementById(`case-match-counter`);
       if (!tbody) return;
 
       const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
@@ -3329,8 +3327,6 @@
         const matchesFlag = flagFilter === `all` || appState.flaggedCases.indexOf(c.id) !== -1;
         return matchesQ && matchesUnit && matchesFlag;
       });
-
-      if (counterEl) counterEl.textContent = `Showing ` + filtered.length + ` of ` + CASE_LAWS.length + ` cases`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="3" class="muted">No matching cases found. Clear your search filter to see all ${CASE_LAWS.length} cases.</td></tr>`;
