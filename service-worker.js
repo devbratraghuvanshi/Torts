@@ -1,6 +1,6 @@
-const CACHE_NAME = `ccsu-torts-app-v1`;
+const CACHE_NAME = `ccsu-torts-app-v2`;
 const APP_SHELL = [
-  `./Law_of_Torts___Consumer_Protection_Act_%E2%80%94_CCSU_LL.B._1st_Se.html`,
+  `./index.html`,
   `./manifest.webmanifest`,
   `./icons/app-icon-192.png`,
   `./icons/app-icon-512.png`

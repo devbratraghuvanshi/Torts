@@ -1,9 +1,9 @@
 {
-  "id": "./Law_of_Torts___Consumer_Protection_Act_%E2%80%94_CCSU_LL.B._1st_Se.html",
+  "id": "./index.html",
   "name": "Law of Torts & Consumer Protection Act",
   "short_name": "Torts & Consumer Law",
   "description": "CCSU LL.B. study dashboard for Law of Torts and Consumer Protection Act.",
-  "start_url": "./Law_of_Torts___Consumer_Protection_Act_%E2%80%94_CCSU_LL.B._1st_Se.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f7f4ec",
