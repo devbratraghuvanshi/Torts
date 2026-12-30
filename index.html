@@ -301,6 +301,22 @@
     .topic-summary-card {
       padding: 0.75rem 1rem;
     }
+    .topic-summary-card #detail-title {
+      padding: 0.2rem 0.45rem;
+      border-left: 3px solid transparent;
+    }
+    .topic-summary-card #detail-title.priority-heading-p1 {
+      border-left-color: var(--error);
+      background: var(--error-wash);
+    }
+    .topic-summary-card #detail-title.priority-heading-p2 {
+      border-left-color: var(--outline);
+      background: var(--warning-wash);
+    }
+    .topic-summary-card #detail-title.priority-heading-p3 {
+      border-left-color: var(--secondary);
+      background: var(--secondary-wash);
+    }
     .topic-summary-toolbar,
     .topic-summary-tools {
       display: flex;
@@ -1314,7 +1330,7 @@
               </div>
             </div>
             <div class="inline-actions topic-detail-badges" id="detail-badges"></div>
-            <h2 id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem); line-height: 1.12; margin: 0 0 var(--space-xs);"></h2>
+            <h2 class="topic-priority-heading" id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem); line-height: 1.12; margin: 0 0 var(--space-xs);"></h2>
             <p id="detail-subtitle" class="muted" style="margin: 0;"></p>
             <span class="visually-hidden" id="topic-speech-status" aria-live="polite">Uses your browser's speech voice to read the topic; it does not generate an AI explanation.</span>
           </div>
@@ -3006,10 +3022,14 @@
 
       if (badgesEl) {
         badgesEl.innerHTML = `
-          <span class="${getPriorityStampClass(topic.priority)}" aria-label="${topic.priorityLabel}" title="${topic.priorityLabel}">${topic.priority}</span>
+          <span class="${getPriorityStampClass(topic.priority)}" aria-label="${topic.priorityLabel}" title="${topic.priorityLabel}">${topic.priority.slice(1)}</span>
         `;
       }
-      if (titleEl) titleEl.textContent = topic.title;
+      if (titleEl) {
+        titleEl.textContent = topic.title;
+        titleEl.classList.remove(`priority-heading-p1`, `priority-heading-p2`, `priority-heading-p3`);
+        titleEl.classList.add(`priority-heading-${topic.priority.toLowerCase()}`);
+      }
       if (subEl) subEl.textContent = topic.subtitle;
 
       if (examAlertEl) {
