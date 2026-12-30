@@ -989,13 +989,7 @@
         gap: 0.35rem;
       }
       .topic-detail-badges {
-        gap: 0.3rem;
-        margin-bottom: 0.25rem !important;
-      }
-      .topic-detail-badges .stamp {
-        padding: 0.08rem 0.3rem;
-        font-size: 0.65rem;
-        letter-spacing: 0.02em;
+        display: none;
       }
       .topic-summary-card #detail-title {
         font-size: 1.25rem !important;
@@ -1324,15 +1318,6 @@
             <div class="topic-reader-panels" id="topic-reader-panels">
               <div id="detail-body-content" class="topic-reader-sources"></div>
 
-              <section class="topic-reader-panel" id="topic-exam-panel" data-topic-panel="exam" aria-hidden="true">
-                <div class="figure-card">
-                  <div class="section-head" style="margin-bottom: var(--space-sm);">
-                    <h2>CCSU / Source Exam Prompt</h2>
-                  </div>
-                  <p id="topic-exam-question"></p>
-                </div>
-              </section>
-
               <section class="topic-reader-panel" id="topic-blueprint-panel" data-topic-panel="blueprints" aria-hidden="true">
                 <div class="figure-card">
                   <div class="section-head" style="margin-bottom: var(--space-sm);">
@@ -1363,6 +1348,15 @@
                     <label for="topic-personal-notes" class="field-label">Topic Notes (persisted across sessions)</label>
                     <textarea id="topic-personal-notes" class="textarea-control" placeholder="Jot down case mnemonics, section numbers, or exam hooks for this topic..." oninput="savePersonalTopicNote(this.value)"></textarea>
                   </div>
+                </div>
+              </section>
+
+              <section class="topic-reader-panel" id="topic-exam-panel" data-topic-panel="exam" aria-hidden="true">
+                <div class="figure-card">
+                  <div class="section-head" style="margin-bottom: var(--space-sm);">
+                    <h2>CCSU / Source Exam Prompt</h2>
+                  </div>
+                  <p id="topic-exam-question"></p>
                 </div>
               </section>
             </div>
@@ -3072,10 +3066,10 @@
         const navItems = topic.sections.map(function (section, index) {
           return { id: `section-${index}`, label: section.heading };
         });
-        if (topic.examQuestion) navItems.push({ id: `exam`, label: `Exam Prompt` });
         if (linkedCases.length > 0) navItems.push({ id: `cases`, label: `Key Case Laws (${linkedCases.length})` });
         navItems.push({ id: `blueprints`, label: `Answer Frameworks` });
         navItems.push({ id: `notes`, label: `My Notes` });
+        if (topic.examQuestion) navItems.push({ id: `exam`, label: `Exam Prompt` });
         navListEl.innerHTML = navItems.map(function (item) {
           return `<button type="button" class="topic-panel-nav-btn" data-topic-nav="${item.id}" aria-pressed="false" onclick="showTopicPanel('${item.id}')" title="${item.label}">${item.label}</button>`;
         }).join(``);
