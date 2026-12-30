@@ -2988,10 +2988,8 @@
       const linkedCases = CASE_LAWS.filter(function (c) { return topic.caseIds.indexOf(c.id) !== -1; });
 
       if (badgesEl) {
-        const pageLabel = topic.pages.replace(/^pp?\.\s*/, ``);
         badgesEl.innerHTML = `
           <span class="${getPriorityStampClass(topic.priority)}" aria-label="${topic.priorityLabel}" title="${topic.priorityLabel}">${topic.priority}</span>
-          <span class="stamp stamp-source" aria-label="Source ${topic.unit}, ${topic.pages}" title="Source ${topic.unit}, ${topic.pages}">${topic.unit} &middot; ${pageLabel}</span>
         `;
       }
       if (titleEl) titleEl.textContent = topic.title;
