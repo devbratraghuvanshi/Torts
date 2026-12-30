@@ -1269,6 +1269,11 @@
       <div>
         <ul class="nav-list">
           <li>
+            <button type="button" class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard')">
+              <span class="nav-btn-left"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Plan</span></span>
+            </button>
+          </li>
+          <li>
             <div class="sidebar-topic-heading">
               <button type="button" class="nav-btn" id="nav-topics" onclick="switchView('topics')">
                 <span class="nav-btn-left"><i data-lucide="book-open" aria-hidden="true"></i><span>Priority Study Topics</span></span>
@@ -1297,8 +1302,8 @@
             </button>
           </li>
           <li>
-            <button type="button" class="nav-btn active" id="nav-dashboard" onclick="switchView('dashboard')">
-              <span class="nav-btn-left"><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard &amp; Plan</span></span>
+            <button type="button" class="nav-btn" id="nav-insights" onclick="switchView('insights')">
+              <span class="nav-btn-left"><i data-lucide="bar-chart-3" aria-hidden="true"></i><span>Progress &amp; Insights</span></span>
             </button>
           </li>
         </ul>
@@ -1324,8 +1329,11 @@
     <!-- MAIN EXPLORER CANVAS -->
     <main class="main-canvas" id="main-canvas">
 
-      <!-- VIEW 1: DASHBOARD OVERVIEW -->
-      <section id="view-dashboard" class="stack-lg">
+      <!-- VIEW 1: PROGRESS OVERVIEW -->
+      <section id="view-insights" class="hidden stack-lg">
+        <div class="section-head">
+          <h2>Progress &amp; Insights</h2>
+        </div>
         <!-- KPI ROW -->
         <div class="kpi-grid">
           <div class="figure-card">
@@ -1386,6 +1394,10 @@
           </div>
         </div>
 
+      </section>
+
+      <!-- VIEW 2: STUDY PLAN -->
+      <section id="view-dashboard" class="stack-lg">
         <!-- PRIORITY-WISE STUDY PLAN -->
         <div>
           <div class="section-head">
@@ -1457,7 +1469,7 @@
         </div>
       </section>
 
-      <!-- VIEW 2: TOPIC LIST & DEDICATED STUDY READER -->
+      <!-- VIEW 3: TOPIC LIST & DEDICATED STUDY READER -->
       <section id="view-topics" class="hidden stack-lg">
         <div id="topics-directory-panel" class="stack-md">
           <div class="section-head">
@@ -1554,7 +1566,7 @@
         </article>
       </section>
 
-      <!-- VIEW 3: CASE LAW DIRECTORY -->
+      <!-- VIEW 4: CASE LAW DIRECTORY -->
       <section id="view-cases" class="hidden stack-lg">
         <div class="section-head">
           <div>
@@ -1605,7 +1617,7 @@
         </div>
       </section>
 
-      <!-- VIEW 4: EXAM LAB & PRACTICE QUIZ -->
+      <!-- VIEW 5: EXAM LAB & PRACTICE QUIZ -->
       <section id="view-practice" class="hidden stack-lg">
         <div class="section-head">
           <div>
@@ -1645,7 +1657,7 @@
         </div>
       </section>
 
-      <!-- VIEW 5: QUICK REVISION & MAXIMS -->
+      <!-- VIEW 6: QUICK REVISION & MAXIMS -->
       <section id="view-revision" class="hidden stack-lg">
         <div class="section-head">
           <div>
@@ -2935,7 +2947,7 @@
     function switchView(viewName, saveFlag = true) {
       if (viewName !== `topics`) stopTopicSpeech();
       appState.activeView = viewName;
-      const views = [`dashboard`, `topics`, `cases`, `practice`, `revision`];
+      const views = [`dashboard`, `insights`, `topics`, `cases`, `practice`, `revision`];
       views.forEach(function (v) {
         const panel = document.getElementById(`view-` + v);
         const navBtn = document.getElementById(`nav-` + v);
@@ -2949,8 +2961,8 @@
         }
       });
 
-      if (viewName === `dashboard`) {
-        renderCharts();
+      if (viewName === `insights`) {
+        updateAllMetricsAndCharts();
       }
 
       if (viewName === `topics`) {
