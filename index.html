@@ -420,7 +420,7 @@
     .topic-title-row #detail-title {
       flex: 0 1 auto;
       min-width: 0;
-      max-width: calc(100% - 80px);
+      max-width: calc(100% - 44px);
       margin: 0;
     }
     .topic-title-row > button {
@@ -432,6 +432,20 @@
     }
     .topic-title-row > button span {
       display: none;
+    }
+    .section-read-aloud-btn {
+      flex: 0 0 32px;
+      width: 32px;
+      min-height: 32px;
+      padding: 0.2rem;
+    }
+    .section-read-aloud-btn [data-lucide] {
+      width: 16px;
+      height: 16px;
+    }
+    .section-read-aloud-btn.is-speaking {
+      background: var(--primary);
+      color: var(--on-primary);
     }
     .header-topic-status {
       display: flex;
@@ -1495,13 +1509,9 @@
                 <span>All Topics</span>
               </button>
               <h2 class="topic-priority-heading" id="detail-title" style="font-family: var(--font-headline); font-weight: 400; font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.75rem); line-height: 1.12; margin: 0;"></h2>
-              <button type="button" class="btn btn-secondary btn-sm" id="topic-read-aloud-btn" aria-label="Read the current topic aloud" title="Read the current topic using your browser's speech voice." onclick="toggleTopicSpeech()">
-                <i data-lucide="volume-2" aria-hidden="true"></i>
-                <span>Read aloud</span>
-              </button>
             </div>
             <p id="detail-subtitle" class="muted" style="margin: 0;"></p>
-            <span class="visually-hidden" id="topic-speech-status" aria-live="polite">Uses your browser's speech voice to read the topic; it does not generate an AI explanation.</span>
+            <span class="visually-hidden" id="topic-speech-status" aria-live="polite">Section read aloud uses your browser's available speech voice.</span>
           </div>
 
           <div class="topic-reader-grid">
@@ -1527,6 +1537,10 @@
                       <span class="section-kicker">CCSU Exam Strategy</span>
                       <h2>Structured Answer Frameworks for This Topic</h2>
                     </div>
+                    <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('blueprints', this)">
+                      <i data-lucide="volume-2" aria-hidden="true"></i>
+                      <span class="visually-hidden">Read this section aloud</span>
+                    </button>
                   </div>
                   <div class="blueprint-tabs">
                     <button type="button" class="btn btn-secondary btn-sm active-state" id="bp-tab-4" onclick="showTopicBlueprint('4')">4-Mark Short Answer</button>
@@ -1545,6 +1559,10 @@
                       <h2>My Mnemonics &amp; Key Points</h2>
                     </div>
                     <span class="muted" id="note-save-indicator" style="font-size: 0.8rem;">Saved automatically</span>
+                    <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('notes', this)">
+                      <i data-lucide="volume-2" aria-hidden="true"></i>
+                      <span class="visually-hidden">Read this section aloud</span>
+                    </button>
                   </div>
                   <div class="field-group">
                     <label for="topic-personal-notes" class="field-label">Topic Notes (persisted across sessions)</label>
@@ -1557,6 +1575,10 @@
                 <div class="figure-card">
                   <div class="section-head" style="margin-bottom: var(--space-sm);">
                     <h2>Question format</h2>
+                    <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('exam', this)">
+                      <i data-lucide="volume-2" aria-hidden="true"></i>
+                      <span class="visually-hidden">Read this section aloud</span>
+                    </button>
                   </div>
                   <p id="topic-exam-question"></p>
                 </div>
@@ -2847,6 +2869,8 @@
     let activeBlueprintTier = `4`;
     let activeTopicPanel = `section-0`;
     let topicSpeechUtterance = null;
+    let topicSpeechButton = null;
+    let topicSpeechPanelId = null;
 
     // =========================================================================
     // INITIALIZATION & SHIM PERSISTENCE
@@ -3013,7 +3037,24 @@
       updateTopicStatusVisibility();
     }
 
-    function toggleTopicSpeech() {
+    function setTopicSpeechButton(button, speaking) {
+      if (!button) return;
+      const label = speaking ? `Stop reading this section` : `Read this section aloud`;
+      button.classList.toggle(`is-speaking`, speaking);
+      button.setAttribute(`aria-pressed`, String(speaking));
+      button.setAttribute(`aria-label`, label);
+      button.title = label;
+
+      const icon = button.querySelector(`[data-lucide]`);
+      if (icon) icon.setAttribute(`data-lucide`, speaking ? `square` : `volume-2`);
+      const buttonText = button.querySelector(`.visually-hidden`);
+      if (buttonText) buttonText.textContent = label;
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleTopicSpeech(panelId, button) {
       if (!(`speechSynthesis` in window) || typeof SpeechSynthesisUtterance === `undefined`) {
         const status = document.getElementById(`topic-speech-status`);
         if (status) status.textContent = `Read aloud is not supported by this browser. Try a current version of Chrome or Microsoft Edge.`;
@@ -3021,59 +3062,85 @@
       }
 
       if (topicSpeechUtterance) {
+        if (topicSpeechButton === button) {
+          stopTopicSpeech();
+          return;
+        }
         stopTopicSpeech();
-        return;
       }
 
       const topic = TOPICS_DATA.find(function (item) { return item.id === appState.activeTopicId; });
-      if (!topic) return;
+      const panel = Array.from(document.querySelectorAll(`#topic-reader-panels [data-topic-panel]`))
+        .find(function (item) { return item.dataset.topicPanel === panelId; });
+      if (!topic || !panel) {
+        const status = document.getElementById(`topic-speech-status`);
+        if (status) status.textContent = `This section is not available to read.`;
+        return;
+      }
 
-      const body = document.getElementById(`detail-body-content`);
-      const blueprint = document.getElementById(`topic-blueprint-content`);
-      const examPrompt = document.getElementById(`topic-exam-panel`);
-      const detailText = [body, blueprint, examPrompt].filter(function (element) {
-        return element && !element.classList.contains(`hidden`);
-      }).map(function (element) {
-        const copy = element.cloneNode(true);
-        copy.querySelectorAll(`button, svg, .stamp`).forEach(function (item) { item.remove(); });
-        return copy.textContent;
-      }).join(` `);
-      const title = document.getElementById(`detail-title`);
-      const subtitle = document.getElementById(`detail-subtitle`);
-      const text = [title && title.textContent, subtitle && subtitle.textContent, detailText]
-        .filter(Boolean)
-        .join(`. `)
-        .replace(/\s+/g, ` `)
-        .trim();
+      const copy = panel.cloneNode(true);
+      const sourceTextareas = panel.querySelectorAll(`textarea`);
+      const copiedTextareas = copy.querySelectorAll(`textarea`);
+      sourceTextareas.forEach(function (textarea, index) {
+        if (copiedTextareas[index] && textarea.value.trim()) {
+          copiedTextareas[index].replaceWith(document.createTextNode(textarea.value));
+        }
+      });
+      copy.querySelectorAll(`button, svg, .stamp, .visually-hidden, textarea`).forEach(function (item) { item.remove(); });
+      const text = copy.textContent.replace(/\s+/g, ` `).trim();
+      const heading = panel.querySelector(`h2`);
+      const sectionTitle = heading ? heading.textContent.trim() : `section`;
 
       if (!text) {
         const status = document.getElementById(`topic-speech-status`);
-        if (status) status.textContent = `There is no topic text available to read.`;
+        if (status) status.textContent = `There is no text in this section to read.`;
         return;
       }
 
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = `en-IN`;
-      utterance.rate = 0.95;
+      const englishVoices = window.speechSynthesis.getVoices().filter(function (voice) {
+        return /^en(?:-|$)/i.test(voice.lang);
+      });
+      const naturalVoice = englishVoices.find(function (voice) {
+        return /natural|neural|enhanced/i.test(voice.name);
+      });
+      const indianVoice = englishVoices.find(function (voice) {
+        return /^en[-_]IN/i.test(voice.lang);
+      });
+      const voice = naturalVoice || indianVoice || englishVoices[0];
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = `en-IN`;
+      }
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 1;
       topicSpeechUtterance = utterance;
+      topicSpeechButton = button;
+      topicSpeechPanelId = panelId;
 
-      const buttonText = document.querySelector(`#topic-read-aloud-btn span`);
       const status = document.getElementById(`topic-speech-status`);
-      if (buttonText) buttonText.textContent = `Stop reading`;
-      if (status) status.textContent = `Reading ${topic.title} aloud…`;
+      setTopicSpeechButton(button, true);
+      if (status) status.textContent = `Reading ${sectionTitle} from ${topic.title} aloud.`;
       utterance.onend = function () {
         if (topicSpeechUtterance !== utterance) return;
         topicSpeechUtterance = null;
-        if (buttonText) buttonText.textContent = `Read aloud`;
-        if (status) status.textContent = `Finished reading ${topic.title}.`;
+        topicSpeechButton = null;
+        topicSpeechPanelId = null;
+        setTopicSpeechButton(button, false);
+        if (status) status.textContent = `Finished reading ${sectionTitle}.`;
       };
       utterance.onerror = function (event) {
         if (topicSpeechUtterance !== utterance) return;
         topicSpeechUtterance = null;
-        if (buttonText) buttonText.textContent = `Read aloud`;
+        topicSpeechButton = null;
+        topicSpeechPanelId = null;
+        setTopicSpeechButton(button, false);
         if (status) status.textContent = event.error === `canceled` || event.error === `interrupted`
           ? `Reading stopped.`
-          : `The browser could not read this topic aloud.`;
+          : `The browser could not read this section aloud.`;
       };
       window.speechSynthesis.speak(utterance);
     }
@@ -3081,11 +3148,13 @@
     function stopTopicSpeech() {
       if (!topicSpeechUtterance) return;
       const utterance = topicSpeechUtterance;
+      const button = topicSpeechButton;
       topicSpeechUtterance = null;
+      topicSpeechButton = null;
+      topicSpeechPanelId = null;
       window.speechSynthesis.cancel();
-      const buttonText = document.querySelector(`#topic-read-aloud-btn span`);
+      setTopicSpeechButton(button, false);
       const status = document.getElementById(`topic-speech-status`);
-      if (buttonText) buttonText.textContent = `Read aloud`;
       if (status) status.textContent = `Reading stopped.`;
       utterance.onend = null;
       utterance.onerror = null;
@@ -3199,10 +3268,8 @@
     // =========================================================================
     function renderTopicDetail(topic) {
       if (topicSpeechUtterance) stopTopicSpeech();
-      const readAloudButtonText = document.querySelector(`#topic-read-aloud-btn span`);
       const speechStatus = document.getElementById(`topic-speech-status`);
-      if (readAloudButtonText) readAloudButtonText.textContent = `Read aloud`;
-      if (speechStatus) speechStatus.textContent = `Uses your browser's speech voice to read the topic; it does not generate an AI explanation.`;
+      if (speechStatus) speechStatus.textContent = `Section read aloud uses your browser's available speech voice.`;
 
       const titleEl = document.getElementById(`detail-title`);
       const subEl = document.getElementById(`detail-subtitle`);
@@ -3244,6 +3311,10 @@
                 <div class="section-head" style="margin-bottom: var(--space-sm);">
                   <h2 style="font-size: var(--headline-size);">${sec.heading}</h2>
                   <span class="${badgeClass}">${sec.sourceTag}</span>
+                  <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('${panelId}', this)">
+                    <i data-lucide="volume-2" aria-hidden="true"></i>
+                    <span class="visually-hidden">Read this section aloud</span>
+                  </button>
                 </div>
                 <div>${sec.html}</div>
               </div>
@@ -3260,6 +3331,10 @@
                     <span class="section-kicker">Precedents for This Topic</span>
                     <h2>Key Case Laws (${linkedCases.length})</h2>
                   </div>
+                  <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('cases', this)">
+                    <i data-lucide="volume-2" aria-hidden="true"></i>
+                    <span class="visually-hidden">Read this section aloud</span>
+                  </button>
                 </div>
                 <div class="card-grid">
                   ${linkedCases.map(function (c) {
@@ -3325,6 +3400,7 @@
       const panels = Array.from(document.querySelectorAll(`#topic-reader-panels [data-topic-panel]`));
       const panel = panels.find(function (item) { return item.dataset.topicPanel === panelId; });
       if (!panel) return;
+      if (topicSpeechUtterance && topicSpeechPanelId !== panelId) stopTopicSpeech();
 
       activeTopicPanel = panelId;
       panels.forEach(function (item) {
