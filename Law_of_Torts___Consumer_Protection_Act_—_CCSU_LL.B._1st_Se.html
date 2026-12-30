@@ -1140,9 +1140,7 @@
         flex: none;
         gap: 0.2rem;
       }
-      .case-search-field {
-        grid-column: 1 / -1;
-      }
+
       .case-directory-filters .input-control,
       .case-directory-filters .select-control {
         min-height: 40px;
@@ -1157,9 +1155,6 @@
     @media (max-width: 380px) {
       .case-directory-filters {
         grid-template-columns: minmax(0, 1fr);
-      }
-      .case-search-field {
-        grid-column: auto;
       }
     }
 
@@ -1521,10 +1516,6 @@
 
         <div class="figure-card case-directory-card">
           <div class="control-row case-directory-filters">
-            <div class="field-group case-search-field">
-              <label for="case-search-input" class="field-label">Search Case Name, Principle, or Fact</label>
-              <input type="text" id="case-search-input" class="input-control" placeholder="e.g., Ashby, Rylands, Vidhyawati, Newstead, Snail..." oninput="renderCaseDirectory()">
-            </div>
             <div class="field-group case-unit-field">
               <label for="case-unit-filter" class="field-label">Filter by Syllabus Unit</label>
               <select id="case-unit-filter" class="select-control" onchange="renderCaseDirectory()">
@@ -3306,29 +3297,22 @@
     // CASE LAW DIRECTORY
     // =========================================================================
     function renderCaseDirectory() {
-      const searchEl = document.getElementById(`case-search-input`);
       const unitEl = document.getElementById(`case-unit-filter`);
       const flagEl = document.getElementById(`case-flag-filter`);
       const tbody = document.getElementById(`case-table-body`);
       if (!tbody) return;
 
-      const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
       const unitFilter = unitEl ? unitEl.value : `all`;
       const flagFilter = flagEl ? flagEl.value : `all`;
 
       const filtered = CASE_LAWS.filter(function (c) {
-        const matchesQ = !q ||
-          c.name.toLowerCase().includes(q) ||
-          c.topic.toLowerCase().includes(q) ||
-          c.principle.toLowerCase().includes(q) ||
-          c.facts.toLowerCase().includes(q);
         const matchesUnit = unitFilter === `all` || c.unit === unitFilter;
         const matchesFlag = flagFilter === `all` || appState.flaggedCases.indexOf(c.id) !== -1;
-        return matchesQ && matchesUnit && matchesFlag;
+        return matchesUnit && matchesFlag;
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="3" class="muted">No matching cases found. Clear your search filter to see all ${CASE_LAWS.length} cases.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="muted">No matching cases found. Change your filters to see other cases.</td></tr>`;
         return;
       }
 
