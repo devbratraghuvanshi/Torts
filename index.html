@@ -2891,11 +2891,11 @@
 
     function updateTopicStatusVisibility() {
       const statusControl = document.getElementById(`header-topic-status`);
-      const detailPanel = document.getElementById(`topic-detail-panel`);
       if (!statusControl) return;
 
-      const visible = appState.activeView === `topics` &&
-        detailPanel && !detailPanel.classList.contains(`hidden`);
+      const visible = TOPICS_DATA.some(function (topic) {
+        return topic.id === appState.activeTopicId;
+      });
       statusControl.classList.toggle(`hidden`, !visible);
     }
 
