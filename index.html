@@ -3305,13 +3305,11 @@
           const panelId = `section-${index}`;
           const active = panelId === activeTopicPanel;
           const boxClass = sec.supplementary ? `callout-supplementary` : `figure-card`;
-          const supplementaryBadge = sec.supplementary ? `<span class="stamp stamp-p2">${sec.sourceTag}</span>` : ``;
           return `
             <section class="topic-reader-panel ${active ? `active` : ``}" data-topic-panel="${panelId}" aria-hidden="${!active}">
               <div class="${boxClass}">
                 <div class="section-head" style="margin-bottom: var(--space-sm);">
                   <h2 style="font-size: var(--headline-size);">${sec.heading}</h2>
-                  ${supplementaryBadge}
                   <button type="button" class="btn btn-secondary btn-sm section-read-aloud-btn" aria-label="Read this section aloud" title="Read this section aloud" aria-pressed="false" onclick="toggleTopicSpeech('${panelId}', this)">
                     <i data-lucide="volume-2" aria-hidden="true"></i>
                     <span class="visually-hidden">Read this section aloud</span>
